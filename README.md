@@ -13,6 +13,7 @@ A cozy little shelf for audiobooks. The Nook keeps the free audiobooks I listen 
 - **Sleep timer** – 15, 30, 45, or 60 minutes, or stop at the end of the chapter
 - **Lock screen controls** – for MP3 books
 - **Filters** – All, Listening, Not started, Finished
+- **Sync across devices** – add books on your computer and they show up on your phone, with your place in each book (Firebase, the same project as The Archive)
 - **Backup** – export and import your shelf as a JSON file
 
 ## Adding books
@@ -40,4 +41,4 @@ The key is stored only on your device. The free quota allows about 100 searches 
 
 ## Tech
 
-A single `index.html` file in plain HTML, CSS, and JavaScript, with no build step and no dependencies. It's hosted on GitHub Pages. It uses the YouTube IFrame Player API, the YouTube Data API v3, and the archive.org search and metadata APIs. Your library is saved in `localStorage`.
+A single `index.html` file in plain HTML, CSS, and JavaScript, with no build step and no dependencies. It's hosted on GitHub Pages. It uses the YouTube IFrame Player API, the YouTube Data API v3, and the archive.org search and metadata APIs. Your library is saved in `localStorage` and synced with Firebase Firestore (`households/thenook-<sync code>`).

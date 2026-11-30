@@ -279,6 +279,19 @@ label{font-size:14px;font-weight:600;display:block;margin:12px 0 6px}
    <p class="note" style="margin:10px 0 0">The key stays on this device only. The free limit is about 100 searches a day. Adding playlists uses very little of it.</p>
   </div>
   <div class="card">
+   <h3>Sync your devices</h3>
+   <p>Uses the same Firebase database as The Archive and The Record Crate. Add a book on your computer and it shows up on your phone. Your place in each book syncs too.</p>
+   <label for="fbCfg">Step 1: connect the database</label>
+   <p class="note" style="margin:0 0 8px">Paste the same Firebase config you use in The Archive. Do this once on each device. (In The Archive, open Sync Devices. The config is in the step 1 box.)</p>
+   <textarea class="in" id="fbCfg" style="font-size:13px;font-family:ui-monospace,Menlo,monospace" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", ...}' autocapitalize="off" spellcheck="false"></textarea>
+   <div class="row2"><button class="btn" data-a="fbSave">Save connection</button></div>
+   <label for="syncCode">Step 2: sync code</label>
+   <p class="note" style="margin:0 0 8px">Create a code on one device, then enter the same code on the other. It's separate from your other apps' codes.</p>
+   <div class="srch" style="margin:0"><input class="in" id="syncCode" placeholder="No code yet" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost" data-a="syncCopy">Copy</button></div>
+   <div class="row2"><button class="btn" data-a="syncNew">Create code</button><button class="btn ghost" data-a="syncJoin">Use this code</button></div>
+   <p class="note" id="syncStatus" style="margin:12px 0 0"></p>
+  </div>
+  <div class="card">
    <h3>Back up your shelf</h3>
    <p>Your books and places are saved in this browser. Export a backup now and then, or to move it to another device.</p>
    <div class="row2"><button class="btn" data-a="export">Export backup</button><label class="btn ghost" style="margin:0;display:inline-flex;align-items:center;cursor:pointer">Import<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
@@ -312,7 +325,9 @@ let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign({books:[],key:'',speed:1,last:null,filter:'all'},S||{});
 let saveWarned=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast("Couldn't save. Is private browsing on?")}}};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast("Couldn't save. Is private browsing on?")}}};
+const save=()=>{saveLocal();queuePush()};
+const touch=b=>{if(b)b.upd=Date.now()};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const hm=s=>{s=Math.max(0,Math.round((s||0)/60));const h=Math.floor(s/60),m=s%60;return h?`${h}h ${m}m`:`${m}m`};
@@ -340,8 +355,8 @@ function leftTxt(b){
 const cover=b=>{const p=prog(b);return `${b.cover?`<img src="${esc(b.cover)}" alt="" loading="lazy">`:`<span>${esc(b.title.slice(0,60))}</span>`}${b.opened&&p>0?`<i class="rib" style="--p:${p.toFixed(3)}"></i>`:''}`};
 const FILTERS=[['all','All'],['going','Listening'],['new','Not started'],['done','Finished']];
 function renderLib(){
- const books=[...S.books].sort((a,b)=>(b.opened||b.added)-(a.opened||a.added));
- const c=books.find(b=>b.id===S.last&&!b.done)||books.find(b=>b.opened&&!b.done);
+ const books=[...S.books].sort((a,b)=>(b.upd||b.opened||b.added)-(a.upd||a.opened||a.added));
+ const c=(cur&&!cur.done?cur:null)||books.find(b=>b.opened&&!b.done);
  $('#cont').innerHTML=c?`<div class="cont"><button data-a="open" data-v="${esc(c.id)}" class="cover" aria-label="Open player">${cover(c)}</button><div><button data-a="open" data-v="${esc(c.id)}" style="text-align:left;width:100%"><div class="k">Continue listening</div><h2>${esc(c.title)}</h2><small>${esc(c.author||'')}${c.author?' · ':''}${esc(leftTxt(c))}</small></button><div class="row"><button class="big" data-a="cplay" data-v="${esc(c.id)}" aria-label="Play or pause"><svg class="i"><use class="ppi${cur&&cur.id===c.id?'':' x'}" href="#i-${cur&&cur.id===c.id&&playing?'pause':'play'}"/></svg></button><div class="bar"><i style="width:${(prog(c)*100).toFixed(1)}%"></i></div></div></div></div>`:'';
  $('#empty').hidden=books.length>0;$('#shelf').hidden=!books.length;
  $('#chips').innerHTML=FILTERS.map(([k,l])=>`<button class="chip${S.filter===k?' on':''}" data-a="filter" data-v="${k}">${l}</button>`).join('');
@@ -382,13 +397,13 @@ function getD(){
  if(cur.src==='yt'){if(ytMatches())d=yt.getDuration()}else if(isFinite(au.duration))d=au.duration;
  return d||cur.chapters[cur.ch].d||0;
 }
-function savePos(){if(!cur)return;cur.pos=getT();save()}
+function savePos(){if(!cur)return;cur.pos=getT();touch(cur);save()}
 
 function openBook(id,play){
  const b=S.books.find(x=>x.id===id);if(!b)return;
  const same=cur&&cur.id===b.id;
  if(cur&&!same){savePos();stopAll()}
- cur=b;S.last=b.id;b.opened=b.opened||Date.now();b.touched=Date.now();
+ cur=b;S.last=b.id;b.opened=b.opened||Date.now();touch(b);
  if(b.done&&!same){b.done=false;b.ch=0;b.pos=0}
  save();
  if(!same)loadCh(play);else if(play&&!playing)toggle();
@@ -439,7 +454,7 @@ function seekTo(t){
 }
 function goCh(i,play){
  if(!cur||i<0||i>=cur.chapters.length)return;
- cur.ch=i;cur.pos=0;cur.done=false;save();loadCh(play);renderAll();
+ cur.ch=i;cur.pos=0;cur.done=false;touch(cur);save();loadCh(play);renderAll();
 }
 function chapterEnded(){
  const sleepCh=sleep&&sleep.ch;
@@ -447,7 +462,7 @@ function chapterEnded(){
   if(sleepCh){setSleep(null);goCh(cur.ch+1,false);toast('Sleep timer: stopped at the end of the chapter')}
   else goCh(cur.ch+1,true);
  }else{
-  cur.done=true;cur.pos=0;cur.ch=0;save();setSleep(null);renderAll();toast(`You finished ${cur.title}`);
+  cur.done=true;cur.pos=0;cur.ch=0;touch(cur);save();setSleep(null);renderAll();toast(`You finished ${cur.title}`);
  }
 }
 
@@ -489,7 +504,7 @@ function renderMini(){
 function renderAll(){renderLib();renderPlayer();renderMini();renderPlay()}
 function tick(force){
  if(!cur)return;
- if(playing){cur.pos=getT();if(++n%5===0)save()}
+ if(playing){cur.pos=getT();if(++n%5===0){touch(cur);save()}}
  if(sleep&&sleep.at){const r=sleep.at-Date.now();if(r<=0){if(playing)toggle();setSleep(null);toast('Sleep timer: paused')}else $('#slp span').textContent=fmt(r/1000)}
  if(!playing&&!force)return;
  const d=getD(),t=getT();
@@ -531,7 +546,7 @@ const has=ref=>S.books.some(b=>b.ref===ref);
 function addBook(b){
  if(b.ref&&has(b.ref))throw new Error('That book is already on your shelf');
  if(!b.chapters.length)throw new Error('No playable chapters found');
- const bk=Object.assign({id:uid(),added:Date.now(),ch:0,pos:0,author:'',cover:''},b);
+ const bk=Object.assign({id:uid(),added:Date.now(),upd:Date.now(),ch:0,pos:0,author:'',cover:''},b);
  S.books.push(bk);save();renderLib();return bk;
 }
 async function ytApi(path,params){
@@ -631,7 +646,7 @@ document.addEventListener('click',async e=>{
  switch(a){
   case 'add':renderAdd();sheet('#addS',true);break;
   case 'closeA':sheet('#addS',false);break;
-  case 'settings':$('#kIn').value=S.key;sheet('#setS',true);break;
+  case 'settings':$('#kIn').value=S.key;$('#syncCode').value=getCode();$('#fbCfg').value=getCfg()?JSON.stringify(getCfg(),null,1):'';refreshSync();sheet('#setS',true);break;
   case 'closeS':sheet('#setS',false);break;
   case 'tab':tab=v;renderAdd();break;
   case 'filter':S.filter=v;save();renderLib();break;
@@ -650,9 +665,9 @@ document.addEventListener('click',async e=>{
   case 'sleep':nextSleep();break;
   case 'edit':openEdit();break;
   case 'eClose':closeEdit();break;
-  case 'eSave':if(editing){editing.title=$('#eT').value.trim()||editing.title;editing.author=$('#eA').value.trim();save();setMeta();renderAll()}closeEdit();break;
+  case 'eSave':if(editing){editing.title=$('#eT').value.trim()||editing.title;editing.author=$('#eA').value.trim();touch(editing);save();setMeta();renderAll()}closeEdit();break;
   case 'eRestart':if(editing){editing.done=false;goCh(0,false);seekTo(0);toast('Back to the beginning')}closeEdit();break;
-  case 'eDone':if(editing){editing.done=!editing.done;if(editing.done){stopAll();editing.ch=0;editing.pos=0;loadCh(false)}save();renderAll()}closeEdit();break;
+  case 'eDone':if(editing){editing.done=!editing.done;if(editing.done){stopAll();editing.ch=0;editing.pos=0;loadCh(false)}touch(editing);save();renderAll()}closeEdit();break;
   case 'eDel':
    if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Tap again to remove';break}
    if(editing){const id=editing.id;stopAll();S.books=S.books.filter(b=>b.id!==id);if(S.last===id)S.last=null;cur=null;save();sheet('#player',false);renderAll();toast('Removed')}closeEdit();break;
@@ -661,6 +676,10 @@ document.addEventListener('click',async e=>{
    await busy(t,()=>r.ref.startsWith('ia:')?addArchive(r.id):r.pl?addYtList(r.id):addYtVideo(r.id));break}
   case 'paste':{const b=await busy(t,fromPaste,'Add to shelf');if(b){const ti=$('#pT').value.trim(),au2=$('#pA').value.trim();if(ti)b.title=ti;if(au2)b.author=au2;save();renderLib();$('#pLink').value=$('#pT').value=$('#pA').value='';t.disabled=false;t.textContent='Add to shelf'}break}
   case 'saveKey':S.key=$('#kIn').value.trim();save();renderAdd();toast(S.key?'Key saved':'Key removed');if(S.key)sheet('#setS',false);break;
+  case 'fbSave':fbSave();break;
+  case 'syncNew':syncNew();break;
+  case 'syncJoin':syncJoin();break;
+  case 'syncCopy':{const v=$('#syncCode').value.trim();if(!v){toast('No code yet');break}navigator.clipboard.writeText(v).then(()=>toast('Code copied')).catch(()=>{$('#syncCode').select();toast('Select it and copy')});break}
   case 'clearKey':S.key='';$('#kIn').value='';save();renderAdd();toast('Key removed');break;
   case 'export':{savePos();const blob=new Blob([JSON.stringify({app:'thenook',v:1,books:S.books},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='the-nook-backup.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);break}
  }
@@ -674,13 +693,103 @@ $('#imp').addEventListener('change',async e=>{
  e.target.value='';
 });
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();toggle()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){savePos();pushNow()}});
 window.addEventListener('pagehide',savePos);
 
+/* ---------- cloud sync (Firebase, same project as The Archive) ---------- */
+const FB_KEY='thenook.firebase.v1',CODE_KEY='thenook.synccode.v1';
+let fbDb=null,fbUnsub=null,pushTimer=null,lastPush=0,applyingRemote=false,firstSnap=true,syncState='off',syncMsg='';
+function getCfg(){try{return JSON.parse(localStorage.getItem(FB_KEY)||'null')}catch(e){return null}}
+function getCode(){try{return localStorage.getItem(CODE_KEY)||''}catch(e){return ''}}
+const docRef=()=>fbDb.collection('households').doc('thenook-'+getCode());
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)});
+async function initFirebase(){
+ const cfg=getCfg();if(!cfg)return false;
+ try{
+  if(!window.firebase){await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js')}
+  const app=firebase.apps.length?firebase.apps[0]:firebase.initializeApp(cfg);
+  fbDb=firebase.firestore(app);return true;
+ }catch(e){fbDb=null;setSync('error',"Couldn't load the database. Check the config.");return false}
+}
+function payload(){return JSON.parse(JSON.stringify({app:'The Nook',books:S.books,key:S.key||'',speed:S.speed,updatedAt:Date.now()}))}
+async function doPush(){
+ clearTimeout(pushTimer);pushTimer=null;
+ if(applyingRemote||!fbDb||!getCode())return;
+ lastPush=Date.now();
+ try{await docRef().set(payload());setSync('on','Synced.')}
+ catch(e){setSync('error','Saved on this device. Cloud sync failed ('+(e.code||e.message)+').')}
+}
+function queuePush(){
+ if(applyingRemote||!fbDb||!getCode())return;
+ clearTimeout(pushTimer);
+ /* while listening, send your place at most every 30 seconds */
+ const wait=playing?Math.max(800,30000-(Date.now()-lastPush)):800;
+ pushTimer=setTimeout(doPush,wait);
+}
+function pushNow(){if(pushTimer||playing)doPush()}
+function applyRemote(d,merge){
+ applyingRemote=true;
+ let books=Array.isArray(d.books)?d.books.filter(b=>b&&b.id&&Array.isArray(b.chapters)&&b.chapters.length):[];
+ if(merge){const m=new Map(books.map(b=>[b.id,b]));S.books.forEach(b=>{const r=m.get(b.id);if(!r||(b.upd||b.added||0)>(r.upd||r.added||0))m.set(b.id,b)});books=[...m.values()]}
+ if(cur&&playing){const i=books.findIndex(b=>b.id===cur.id);if(i>=0)books[i]=cur;else books.push(cur)}
+ S.books=books;
+ if(d.key)S.key=d.key;
+ if(d.speed&&SPEEDS.includes(d.speed)){S.speed=d.speed;au.defaultPlaybackRate=S.speed}
+ if(cur&&!playing){
+  const nb=S.books.find(b=>b.id===cur.id);
+  if(!nb){stopAll();cur=null}
+  else if(nb!==cur){const moved=nb.ch!==cur.ch||Math.abs((nb.pos||0)-getT())>2;cur=nb;if(moved)loadCh(false)}
+ }
+ saveLocal();applyingRemote=false;renderAll();
+}
+function attachSync(merge){
+ if(fbUnsub){fbUnsub();fbUnsub=null}
+ if(!fbDb||!getCode())return refreshSync();
+ firstSnap=true;setSync('busy','Connecting…');
+ fbUnsub=docRef().onSnapshot(doc=>{
+  if(doc.metadata.hasPendingWrites)return;
+  const d=doc.exists?doc.data():null;
+  if(!d){if(firstSnap){firstSnap=false;doPush()}return}
+  const first=firstSnap;firstSnap=false;
+  applyRemote(d,first&&merge);
+  if(first&&merge)doPush();else setSync('on','Synced.');
+ },err=>setSync('error',err.code==='permission-denied'?"The database said no (permission denied). In the Firebase console, check that Firestore Rules let the households collection read and write any document, the way The Record Crate's does.":'Lost the cloud connection. Showing the copy on this device.'));
+}
+function setSync(k,m){syncState=k;if(m)syncMsg=m;refreshSync()}
+function refreshSync(){
+ const el=$('#syncStatus');if(!el)return;
+ el.style.color=syncState==='error'?'var(--rib)':'';
+ el.textContent=!getCfg()?'Not connected. Your shelf lives on this device only.':!getCode()?'Database connected. Now create a code, or enter the one from your other device.':(syncMsg||'Synced.');
+}
+function parseCfg(raw){
+ let t=raw.trim().replace(/^[\s\S]*?(\{)/,'$1');t=t.slice(0,t.lastIndexOf('}')+1);
+ try{return JSON.parse(t)}catch(e){}
+ return JSON.parse(t.replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g,'$1"$2":').replace(/'/g,'"').replace(/,\s*([}\]])/g,'$1'));
+}
+async function fbSave(){
+ let cfg;try{cfg=parseCfg($('#fbCfg').value);if(!cfg||!cfg.projectId||!cfg.apiKey)throw 0}catch(e){toast("That doesn't look like a Firebase config. Copy the whole thing from The Archive.");return}
+ try{localStorage.setItem(FB_KEY,JSON.stringify(cfg))}catch(e){}
+ if(await initFirebase()){toast('Database connected');if(getCode())attachSync(true)}
+ refreshSync();
+}
+function syncNew(){
+ if(!fbDb){toast('Connect the database first (step 1)');return}
+ const code=(crypto.randomUUID?crypto.randomUUID():uid()+uid()).replace(/-/g,'').slice(0,10);
+ try{localStorage.setItem(CODE_KEY,code)}catch(e){}
+ $('#syncCode').value=code;attachSync(true);toast('Code created. Enter it on your other device.');
+}
+function syncJoin(){
+ if(!fbDb){toast('Connect the database first (step 1)');return}
+ const code=$('#syncCode').value.trim();if(!code){toast('Type the code from your other device');return}
+ try{localStorage.setItem(CODE_KEY,code)}catch(e){}
+ attachSync(true);toast('Linked. Pulling your shelf…');
+}
+
 /* ---------- start ---------- */
-const last=S.books.find(b=>b.id===S.last);
+const last=[...S.books].filter(b=>b.opened&&!b.done).sort((a,b)=>(b.upd||0)-(a.upd||0))[0];
 if(last){cur=last;loadCh(false)}
 renderAll();
+initFirebase().then(ok=>{if(ok&&getCode())attachSync(false)});
 }
 </script>
 </body>
