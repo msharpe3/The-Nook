@@ -282,7 +282,7 @@ label{font-size:14px;font-weight:600;display:block;margin:12px 0 6px}
    <h3>Sync your devices</h3>
    <p>Uses the same Firebase database as The Archive and The Record Crate. Add a book on your computer and it shows up on your phone. Your place in each book syncs too.</p>
    <label for="fbCfg">Step 1: connect the database</label>
-   <p class="note" style="margin:0 0 8px">Paste the same Firebase config you use in The Archive. Do this once on each device. (In The Archive, open Sync Devices. The config is in the step 1 box.)</p>
+   <p class="note" style="margin:0 0 8px">Already connected to your Archive database. Only paste a config here to switch to a different Firebase project.</p>
    <textarea class="in" id="fbCfg" style="font-size:13px;font-family:ui-monospace,Menlo,monospace" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", ...}' autocapitalize="off" spellcheck="false"></textarea>
    <div class="row2"><button class="btn" data-a="fbSave">Save connection</button></div>
    <label for="syncCode">Step 2: sync code</label>
@@ -699,7 +699,8 @@ window.addEventListener('pagehide',savePos);
 /* ---------- cloud sync (Firebase, same project as The Archive) ---------- */
 const FB_KEY='thenook.firebase.v1',CODE_KEY='thenook.synccode.v1';
 let fbDb=null,fbUnsub=null,pushTimer=null,lastPush=0,applyingRemote=false,firstSnap=true,syncState='off',syncMsg='';
-function getCfg(){try{return JSON.parse(localStorage.getItem(FB_KEY)||'null')}catch(e){return null}}
+const DEFAULT_CFG={apiKey:'AIzaSyBQ2RuEeLW3mrtWhjHFRw_Z9a9VGPdoXf0',authDomain:'the-archives-7c07d.firebaseapp.com',projectId:'the-archives-7c07d',storageBucket:'the-archives-7c07d.firebasestorage.app',messagingSenderId:'1400525241',appId:'1:1400525241:web:a168f467c521384d55a668'};
+function getCfg(){try{return JSON.parse(localStorage.getItem(FB_KEY)||'null')||DEFAULT_CFG}catch(e){return DEFAULT_CFG}}
 function getCode(){try{return localStorage.getItem(CODE_KEY)||''}catch(e){return ''}}
 const docRef=()=>fbDb.collection('households').doc('thenook-'+getCode());
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)});
