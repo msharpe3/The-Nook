@@ -80,10 +80,13 @@ header .wrap{display:flex;align-items:center;gap:6px;height:60px}
 .art{width:min(100%,320px);margin:4px auto 4px;aspect-ratio:1}
 .art .cover{height:100%;border-radius:16px}
 .art .rib{width:20px}
-#ytwrap{width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:var(--sh)}
+/* YouTube player stays loaded for sound but sits hidden behind the cover; it only shows if iPhone needs a tap to start */
+.pl{position:relative}
+#ytwrap{position:absolute;top:70px;left:20px;width:240px;height:135px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden}
 #ytwrap iframe{width:100%;height:100%;display:block;border:0}
-#player[data-src=yt] .art{display:none}
-#player[data-src=mp3] #ytwrap{height:0;aspect-ratio:auto;box-shadow:none}
+#ytwrap.show{position:static;width:100%;height:auto;aspect-ratio:16/9;opacity:1;pointer-events:auto;z-index:auto;border-radius:14px;background:#000;box-shadow:var(--sh)}
+#player:has(#ytwrap.show) .art{display:none}
+.tapnote{text-align:center;font-size:14px;font-weight:600;color:var(--rib);margin:-6px 0 0}
 .pt h2{font-size:clamp(22px,6vw,28px)}
 .pt p{margin:4px 0 0;color:var(--mute)}
 .pch{font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:10px}
@@ -206,6 +209,7 @@ label{font-size:14px;font-weight:600;display:block;margin:12px 0 6px}
  <div class="pl">
   <div class="sh"><button class="ib" data-a="closeP" aria-label="Close player"><svg class="i"><use href="#i-down"/></svg></button><span class="lbl">Now listening</span><button class="ib" data-a="chapters" aria-label="Chapters"><svg class="i"><use href="#i-list"/></svg></button></div>
   <div id="ytwrap"><div id="yt"></div></div>
+  <p class="tapnote" id="tapNote" hidden>Tap the video once to start. iPhone needs this the first time.</p>
   <div class="art" id="art"></div>
   <div class="pt"><h2 id="pTitle"></h2><p id="pAuth"></p></div>
   <div>
@@ -226,7 +230,7 @@ label{font-size:14px;font-weight:600;display:block;margin:12px 0 6px}
    <button class="tb" data-a="edit"><svg class="i"><use href="#i-edit"/></svg>Edit</button>
    <a class="tb" id="ytLink" target="_blank" rel="noopener" hidden><svg class="i"><use href="#i-yt"/></svg>YouTube</a>
   </div>
-  <p class="tip" id="ytTip" hidden>YouTube book: keep The Nook open in a Safari tab, not saved to your Home Screen. If it pauses when you lock your phone, press play on the lock screen. If play does nothing the first time, tap the video once.</p>
+  <p class="tip" id="ytTip" hidden>YouTube book: keep The Nook open in a Safari tab, not saved to your Home Screen. If it pauses when you lock your phone, press play on the lock screen. </p>
   <ul class="chl" id="chl" hidden></ul>
  </div>
 </section>
@@ -375,17 +379,20 @@ window.onYouTubeIframeAPIReady=()=>{
   onReady:()=>{ytReady=true;if(ytPending){const f=ytPending;ytPending=null;f()}},
   onStateChange:e=>{
    if(!cur||cur.src!=='yt')return;
-   if(e.data===1){playing=true;try{yt.setPlaybackRate(S.speed)}catch(_){}const c=cur.chapters[cur.ch],d=yt.getDuration();if(d&&!c.d){c.d=d;save()}}
+   if(e.data===1){playing=true;showVid(false);try{yt.setPlaybackRate(S.speed)}catch(_){}const c=cur.chapters[cur.ch],d=yt.getDuration();if(d&&!c.d){c.d=d;save()}}
    else if(e.data===2){playing=false;savePos()}
    else if(e.data===0){playing=false;chapterEnded()}
    renderPlay();
   },
   onError:e=>{toast(e.data===101||e.data===150?"This video's owner blocks playing it outside YouTube. Use the YouTube button.":"YouTube couldn't play this one.")},
-  onAutoplayBlocked:()=>toast('Tap the video once to start it. iPhone needs that the first time.')
+  onAutoplayBlocked:()=>showVid(true)
  }});
 };
 (()=>{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytApiFailed=true};document.head.appendChild(s)})();
 
+let startTimer=null;
+function showVid(on){clearTimeout(startTimer);$('#ytwrap').classList.toggle('show',on);$('#tapNote').hidden=!on;if(on)sheet('#player',true)}
+function checkStart(){clearTimeout(startTimer);startTimer=setTimeout(()=>{if(cur&&cur.src==='yt'&&!playing)showVid(true)},2500)}
 function ytMatches(){try{return yt&&ytReady&&yt.getVideoData().video_id===cur.chapters[cur.ch].v&&[0,1,2,3].includes(yt.getPlayerState())}catch(e){return false}}
 function getT(){
  if(!cur)return 0;
@@ -416,7 +423,7 @@ function loadCh(play){
  if(cur.src==='yt'){
   try{au.pause()}catch(e){}au.removeAttribute('src');
   if(ytApiFailed){toast("Couldn't reach YouTube. Check your connection.");return}
-  const go=()=>{play?yt.loadVideoById({videoId:c.v,startSeconds:start}):yt.cueVideoById({videoId:c.v,startSeconds:start})};
+  const go=()=>{if(play){yt.loadVideoById({videoId:c.v,startSeconds:start});checkStart()}else yt.cueVideoById({videoId:c.v,startSeconds:start})};
   ytReady?go():(ytPending=go);
  }else{
   try{if(ytReady)yt.stopVideo()}catch(e){}
@@ -440,7 +447,7 @@ function toggle(){
  if(cur.src==='yt'){
   if(!ytReady){toast('YouTube is still loading…');return}
   if(!ytMatches()&&!playing){loadCh(true);return}
-  playing?yt.pauseVideo():yt.playVideo();
+  if(playing)yt.pauseVideo();else{yt.playVideo();checkStart()}
  }else{
   if(!au.getAttribute('src')){loadCh(true);return}
   want=true;au.paused?au.play().catch(()=>toast('Tap play again')):au.pause();
@@ -489,7 +496,7 @@ function renderPlayer(){
  $('#art').innerHTML=`<div class="cover">${cover(cur)}</div>`;
  $('#pCh').textContent=multi?`${cur.ch+1} of ${cur.chapters.length} · ${c.t}`:(cur.src==='yt'?'YouTube':'Audiobook');
  $('#pLeft').textContent=leftTxt(cur);
- $('#ytTip').hidden=cur.src!=='yt';
+ $('#ytTip').hidden=cur.src!=='yt';if(cur.src!=='yt')showVid(false);
  const l=$('#ytLink');l.hidden=cur.src!=='yt';if(cur.src==='yt')l.href=`https://www.youtube.com/watch?v=${encodeURIComponent(c.v)}&t=${Math.floor(cur.pos||0)}s`;
  $('#spd').textContent=S.speed+'×';
  $('#chl').innerHTML=cur.chapters.map((x,i)=>`<li><button data-a="ch" data-v="${i}" class="${i===cur.ch?'now':''}"><span class="n">${i+1}</span><span class="t">${esc(x.t)}</span><span class="d">${x.d?fmt(x.d):''}</span></button></li>`).join('');
