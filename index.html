@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#131218">
+<title>The Nook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm personal bookshelf, warm and quiet
+   IDEA: a paperback with a ribbon bookmark - the ribbon marks how far you are
+   PICTURE: cover grid, each cover carrying a red ribbon whose length is your progress
+   COLOUR/TYPE: paper white / night ink, one ribbon red; Fraunces titles, Inter body
+   LAYOUT: continue-listening card, shelf grid, floating mini player, full-screen player */
+:root{--bg:#fbfaf8;--sf:#f0eee9;--sf2:#e4e1da;--ink:#1b1a1f;--mute:#6b6873;--line:#e2dfd8;--rib:#d7263d;--sh:0 12px 28px -14px rgba(40,20,30,.45)}
+@media(prefers-color-scheme:dark){:root{--bg:#131218;--sf:#1e1c24;--sf2:#2b2933;--ink:#f1eff4;--mute:#a3a0ad;--line:#2c2a33;--rib:#ff4d5e;--sh:0 12px 28px -12px #000}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--rib);outline-offset:2px}
+svg.i{width:24px;height:24px;flex:none}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding-top:env(safe-area-inset-top)}
+header .wrap{display:flex;align-items:center;gap:6px;height:60px}
+.logo{font:700 26px/1 Fraunces,Georgia,serif;display:flex;align-items:center;gap:9px;margin:0 auto 0 0}
+.logo i{width:12px;height:24px;background:var(--rib);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none}
+.ib:active{background:var(--sf)}
+.pill{height:40px;padding:0 16px 0 12px;border-radius:20px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:4px}
+.pill svg{width:20px;height:20px}
+.cont{margin:10px 0 26px;background:var(--ink);color:var(--bg);border-radius:22px;padding:16px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center;box-shadow:var(--sh);text-align:left;width:100%}
+.cont .k{font-size:13px;opacity:.7}
+.cont h2{font-size:21px;margin:2px 0 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cont small{opacity:.75;font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont .row{display:flex;align-items:center;gap:12px;margin-top:10px}
+.cont .bar{flex:1;background:color-mix(in srgb,var(--bg) 22%,transparent)}
+.big{width:52px;height:52px;border-radius:50%;background:var(--rib);color:#fff;display:grid;place-items:center;flex:none}
+.cover{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:linear-gradient(150deg,var(--sf2),var(--sf));box-shadow:var(--sh)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover span{position:absolute;inset:0;padding:12px 26px 12px 12px;font:600 15px/1.15 Fraunces,Georgia,serif;display:flex;align-items:flex-end;overflow:hidden}
+.rib{position:absolute;top:0;right:12%;width:14px;height:calc(14% + 62% * var(--p));background:var(--rib);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 7px),0 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));transition:height .4s}
+.shelf h2{font-size:24px;margin-bottom:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 16px;scrollbar-width:none}
+.chip{height:36px;padding:0 14px;border-radius:18px;background:var(--sf);font-size:14px;font-weight:500;white-space:nowrap;flex:none}
+.chip.on{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:22px 14px}
+.book{text-align:left;display:flex;flex-direction:column;gap:6px}
+.book b{font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
+.book small{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:4px;border-radius:2px;background:var(--sf2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--rib)}
+.empty{text-align:center;padding:24px 8px 40px}
+.empty svg{width:min(260px,70vw);height:auto;margin-bottom:12px}
+.empty h2{font-size:28px;margin-bottom:8px}
+.empty p{color:var(--mute);max-width:34ch;margin:0 auto 18px}
+.none{color:var(--mute);font-size:15px;padding:12px 0}
+.mini{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:15;background:var(--sf);border:1px solid var(--line);border-radius:18px;display:flex;align-items:center;gap:8px;padding:8px;box-shadow:var(--sh);max-width:720px;margin:0 auto}
+.mini>.go{display:flex;align-items:center;gap:10px;flex:1;text-align:left;overflow:hidden}
+.mini .cover{width:46px;flex:none;border-radius:8px;box-shadow:none}
+.mini .cover span{font-size:9px;padding:4px}
+.mini .tx{overflow:hidden}
+.mini b,.mini small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini b{font-size:15px}
+.mini small{font-size:13px;color:var(--mute)}
+.mini .bar{position:absolute;left:18px;right:18px;bottom:0;height:2px}
+.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top) 0 calc(28px + env(safe-area-inset-bottom));pointer-events:none}
+.sheet.on{transform:none;pointer-events:auto}
+#addS,#setS{z-index:40}
+.sh{display:flex;align-items:center;gap:6px;height:60px;position:sticky;top:0;background:var(--bg);z-index:2}
+.sh h2{flex:1;font-size:22px}
+.sh .lbl{flex:1;text-align:center;font-size:14px;font-weight:500;color:var(--mute)}
+.pl{max-width:520px;margin:0 auto;padding:0 20px;display:flex;flex-direction:column;gap:14px}
+.art{width:min(100%,320px);margin:4px auto 4px;aspect-ratio:1}
+.art .cover{height:100%;border-radius:16px}
+.art .rib{width:20px}
+#ytwrap{width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:var(--sh)}
+#ytwrap iframe{width:100%;height:100%;display:block;border:0}
+#player[data-src=yt] .art{display:none}
+#player[data-src=mp3] #ytwrap{height:0;aspect-ratio:auto;box-shadow:none}
+.pt h2{font-size:clamp(22px,6vw,28px)}
+.pt p{margin:4px 0 0;color:var(--mute)}
+.pch{font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:10px}
+.pch span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pch span:last-child{white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--rib);height:28px;margin:0}
+.times{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:-8px}
+.ctrls{display:flex;align-items:center;justify-content:space-between}
+.ctrls .ib svg{width:30px;height:30px}
+.ctrls .ib.sm svg{width:24px;height:24px}
+.play{width:76px;height:76px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.play svg{width:34px;height:34px}
+.ext{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tb{height:40px;padding:0 14px;border-radius:20px;background:var(--sf);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.tb svg{width:18px;height:18px}
+.tb.on{background:var(--rib);color:#fff}
+.tip{font-size:13px;color:var(--mute);background:var(--sf);border-radius:12px;padding:10px 12px;margin:0}
+.chl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.chl button{width:100%;display:flex;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);text-align:left;min-height:52px}
+.chl .n{width:30px;color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px;flex:none}
+.chl .t{flex:1;font-size:15px;line-height:1.3}
+.chl .d{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;flex:none}
+.chl .now .t,.chl .now .n{color:var(--rib);font-weight:600}
+.body{max-width:620px;margin:0 auto;padding:0 20px}
+.tabs{display:flex;background:var(--sf);border-radius:12px;padding:4px;gap:4px;margin:4px 0 14px}
+.tabs button{flex:1;height:38px;border-radius:9px;font-size:14px;font-weight:500}
+.tabs .on{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.srch{display:flex;gap:8px;margin-bottom:8px}
+.in{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--sf);padding:0 14px;font-size:16px}
+textarea.in{height:110px;padding:12px 14px;resize:vertical;line-height:1.4}
+.btn{height:46px;padding:0 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;flex:none}
+.btn.ghost{background:var(--sf);color:var(--ink)}
+.btn.danger{background:var(--rib);color:#fff}
+.res{list-style:none;margin:0;padding:0}
+.res li{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.res.sq li{grid-template-columns:64px minmax(0,1fr) auto}
+.res img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--sf);display:block}
+.res.sq img{aspect-ratio:1}
+.res b{font-size:14px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.res small{font-size:13px;color:var(--mute);display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--sf2);margin-right:5px;color:var(--ink)}
+.add{height:36px;padding:0 14px;border-radius:18px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;white-space:nowrap}
+.note{font-size:14px;color:var(--mute)}
+.card{background:var(--sf);border-radius:16px;padding:16px;margin:0 0 16px}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p{margin:0 0 10px;font-size:15px}
+ol.steps{padding-left:20px;margin:8px 0 12px;font-size:15px}
+ol.steps li{margin-bottom:6px}
+label{font-size:14px;font-weight:600;display:block;margin:12px 0 6px}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.modal>div{width:100%;max-width:480px;background:var(--bg);border-radius:20px;padding:18px}
+.modal h3{font-size:20px}
+.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-160%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;transition:transform .25s;max-width:90vw;box-shadow:var(--sh)}
+.toast.on{transform:translate(-50%,0)}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--sf2);border-top-color:var(--rib);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes sp{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.cont{grid-template-columns:140px minmax(0,1fr)}.cont h2{font-size:26px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h2v14H6zM9.5 12L19 5.5v13z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" d="M16 5h2v14h-2zM14.5 12L5 18.5v-13z"/></symbol>
+ <symbol id="i-b15" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5.2 9A8 8 0 1 1 4 13"/><path fill="currentColor" d="M3.6 4.5l.9 5.6 5.4-1.8z"/><text x="12.6" y="16.2" font-size="7.5" font-weight="700" font-family="Inter,system-ui,sans-serif" text-anchor="middle" fill="currentColor">15</text></symbol>
+ <symbol id="i-f30" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M18.8 9A8 8 0 1 0 20 13"/><path fill="currentColor" d="M20.4 4.5l-.9 5.6-5.4-1.8z"/><text x="11.4" y="16.2" font-size="7.5" font-weight="700" font-family="Inter,system-ui,sans-serif" text-anchor="middle" fill="currentColor">30</text></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path fill="currentColor" d="M11 5h2v14h-2zM5 11h14v2H5z"/></symbol>
+ <symbol id="i-set" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></g></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"/></g></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+ <symbol id="i-edit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></g></symbol>
+ <symbol id="i-yt" viewBox="0 0 24 24"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></symbol>
+</svg>
+
+<header><div class="wrap">
+ <h1 class="logo"><i></i>The Nook</h1>
+ <button class="pill" data-a="add"><svg class="i"><use href="#i-plus"/></svg>Add</button>
+ <button class="ib" data-a="settings" aria-label="Settings"><svg class="i"><use href="#i-set"/></svg></button>
+</div></header>
+
+<main class="wrap">
+ <div id="cont"></div>
+ <section class="empty" id="empty" hidden>
+  <svg viewBox="0 0 260 150" aria-hidden="true">
+   <rect x="20" y="138" width="220" height="8" rx="4" fill="var(--sf2)"/>
+   <rect x="52" y="34" width="34" height="104" rx="4" fill="var(--ink)"/>
+   <rect x="90" y="18" width="42" height="120" rx="4" fill="var(--sf2)"/>
+   <rect x="136" y="44" width="30" height="94" rx="4" fill="var(--ink)" opacity=".72"/>
+   <g transform="rotate(-14 192 138)"><rect x="172" y="40" width="34" height="98" rx="4" fill="var(--sf2)"/></g>
+   <path d="M118 18h10v58l-5-6-5 6z" fill="var(--rib)"/>
+   <rect x="58" y="50" width="22" height="3" rx="1.5" fill="var(--bg)" opacity=".5"/>
+   <rect x="58" y="58" width="16" height="3" rx="1.5" fill="var(--bg)" opacity=".5"/>
+  </svg>
+  <h2>Your shelf is empty</h2>
+  <p>Find an audiobook on YouTube or grab a free LibriVox recording. The Nook remembers where you stopped in every book.</p>
+  <button class="btn" data-a="add">Add your first book</button>
+ </section>
+ <section class="shelf" id="shelf" hidden>
+  <h2>Your shelf</h2>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <p class="none" id="none" hidden>Nothing here yet.</p>
+ </section>
+</main>
+
+<div class="mini" id="mini" hidden>
+ <button class="go" data-a="player"><div class="cover" id="mcov"></div><div class="tx"><b id="mt"></b><small id="ms"></small></div></button>
+ <button class="ib" data-a="toggle" aria-label="Play or pause"><svg class="i"><use class="ppi" href="#i-play"/></svg></button>
+ <button class="ib" data-a="f30" aria-label="Forward 30 seconds"><svg class="i"><use href="#i-f30"/></svg></button>
+ <div class="bar"><i id="mbar"></i></div>
+</div>
+
+<section class="sheet" id="player" data-src="mp3" aria-label="Player">
+ <div class="pl">
+  <div class="sh"><button class="ib" data-a="closeP" aria-label="Close player"><svg class="i"><use href="#i-down"/></svg></button><span class="lbl">Now listening</span><button class="ib" data-a="chapters" aria-label="Chapters"><svg class="i"><use href="#i-list"/></svg></button></div>
+  <div id="ytwrap"><div id="yt"></div></div>
+  <div class="art" id="art"></div>
+  <div class="pt"><h2 id="pTitle"></h2><p id="pAuth"></p></div>
+  <div>
+   <div class="pch"><span id="pCh"></span><span id="pLeft"></span></div>
+   <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Position in chapter">
+   <div class="times"><span id="tCur">0:00</span><span id="tRem">-0:00</span></div>
+  </div>
+  <div class="ctrls">
+   <button class="ib sm" data-a="prev" aria-label="Previous chapter"><svg class="i"><use href="#i-prev"/></svg></button>
+   <button class="ib" data-a="b15" aria-label="Back 15 seconds"><svg class="i"><use href="#i-b15"/></svg></button>
+   <button class="play" data-a="toggle" aria-label="Play or pause"><svg class="i"><use class="ppi" href="#i-play"/></svg></button>
+   <button class="ib" data-a="f30" aria-label="Forward 30 seconds"><svg class="i"><use href="#i-f30"/></svg></button>
+   <button class="ib sm" data-a="next" aria-label="Next chapter"><svg class="i"><use href="#i-next"/></svg></button>
+  </div>
+  <div class="ext">
+   <button class="tb" data-a="speed" id="spd">1×</button>
+   <button class="tb" data-a="sleep" id="slp"><svg class="i"><use href="#i-moon"/></svg><span>Sleep</span></button>
+   <button class="tb" data-a="edit"><svg class="i"><use href="#i-edit"/></svg>Edit</button>
+   <a class="tb" id="ytLink" target="_blank" rel="noopener" hidden><svg class="i"><use href="#i-yt"/></svg>YouTube</a>
+  </div>
+  <p class="tip" id="ytTip" hidden>YouTube book: keep The Nook open in a Safari tab, not saved to your Home Screen. If it pauses when you lock your phone, press play on the lock screen. If play does nothing the first time, tap the video once.</p>
+  <ul class="chl" id="chl" hidden></ul>
+ </div>
+</section>
+
+<section class="sheet" id="addS" aria-label="Add a book">
+ <div class="body">
+  <div class="sh"><h2>Add a book</h2><button class="ib" data-a="closeA" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="tabs" id="tabs">
+   <button data-a="tab" data-v="yt" class="on">YouTube</button>
+   <button data-a="tab" data-v="lv">Free MP3</button>
+   <button data-a="tab" data-v="paste">Paste link</button>
+  </div>
+  <div id="tyt">
+   <div class="card" id="noKey" hidden><h3>One-time setup</h3><p>Searching YouTube from The Nook needs a free YouTube API key. It takes about 5 minutes.</p><button class="btn" data-a="settings">Set up YouTube search</button><p class="note" style="margin:12px 0 0">You can still add a single video without a key on the Paste link tab.</p></div>
+   <form class="srch" id="ytF"><input class="in" id="ytQ" type="search" placeholder="Title or author" autocomplete="off" enterkeyhint="search"><button class="btn" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></button></form>
+   <p class="note" id="ytHint">Playlists become books with one chapter per video. Single long videos work too.</p>
+   <ul class="res" id="ytR"></ul>
+  </div>
+  <div id="tlv" hidden>
+   <form class="srch" id="lvF"><input class="in" id="lvQ" type="search" placeholder="Title or author" autocomplete="off" enterkeyhint="search"><button class="btn" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></button></form>
+   <p class="note">LibriVox has free public-domain audiobooks, read by volunteers. They're real MP3 files, so they keep playing with the phone locked.</p>
+   <ul class="res sq" id="lvR"></ul>
+  </div>
+  <div id="tpaste" hidden>
+   <label for="pLink">Link</label>
+   <textarea class="in" id="pLink" placeholder="YouTube video or playlist, an archive.org page, or MP3 links (one per line)"></textarea>
+   <label for="pT">Title (optional)</label><input class="in" id="pT" autocomplete="off">
+   <label for="pA">Author (optional)</label><input class="in" id="pA" autocomplete="off">
+   <div class="row2"><button class="btn" data-a="paste" id="pBtn">Add to shelf</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="sheet" id="setS" aria-label="Settings">
+ <div class="body">
+  <div class="sh"><h2>Settings</h2><button class="ib" data-a="closeS" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="card">
+   <h3>YouTube search key</h3>
+   <ol class="steps">
+    <li>On a computer, go to <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> and sign in with Google.</li>
+    <li>Create a project and call it something like The Nook.</li>
+    <li>Go to <b>APIs &amp; Services → Library</b>. Search for <b>YouTube Data API v3</b> and click <b>Enable</b>.</li>
+    <li>Go to <b>Credentials → Create credentials → API key</b>.</li>
+    <li>Edit the key. Under Application restrictions, pick <b>Websites</b> and add <b>https://msharpe3.github.io/*</b>. Under API restrictions, pick YouTube Data API v3.</li>
+    <li>Paste the key below.</li>
+   </ol>
+   <label for="kIn">API key</label>
+   <input class="in" id="kIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…">
+   <div class="row2"><button class="btn" data-a="saveKey">Save key</button><button class="btn ghost" data-a="clearKey">Remove</button></div>
+   <p class="note" style="margin:10px 0 0">The key stays on this device only. The free limit is about 100 searches a day. Adding playlists uses very little of it.</p>
+  </div>
+  <div class="card">
+   <h3>Back up your shelf</h3>
+   <p>Your books and places are saved in this browser. Export a backup now and then, or to move it to another device.</p>
+   <div class="row2"><button class="btn" data-a="export">Export backup</button><label class="btn ghost" style="margin:0;display:inline-flex;align-items:center;cursor:pointer">Import<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
+  </div>
+  <div class="card">
+   <h3>Listening with the screen off</h3>
+   <p><b>Free MP3 books</b> keep playing when the phone is locked or you switch apps. Use the lock screen controls to skip.</p>
+   <p style="margin:0"><b>YouTube books</b> are limited by iPhone. Open The Nook in Safari rather than from a Home Screen icon. If it stops when you lock the phone, press play on the lock screen. YouTube Premium in the YouTube app is the only fully reliable way to keep YouTube playing in the background.</p>
+  </div>
+ </div>
+</section>
+
+<div class="modal" id="ed" hidden><div>
+ <h3>Edit book</h3>
+ <label for="eT">Title</label><input class="in" id="eT" autocomplete="off">
+ <label for="eA">Author</label><input class="in" id="eA" autocomplete="off">
+ <div class="row2"><button class="btn" data-a="eSave">Save</button><button class="btn ghost" data-a="eRestart">Start over</button><button class="btn ghost" data-a="eDone" id="eDone">Mark finished</button></div>
+ <div class="row2"><button class="btn danger" data-a="eDel" id="eDel">Remove from shelf</button><button class="btn ghost" data-a="eClose">Cancel</button></div>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
+<audio id="au" preload="metadata" playsinline></audio>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dec=s=>{const t=document.createElement('textarea');t.innerHTML=s||'';return t.value};
+const KEY='thenook.v1';
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=Object.assign({books:[],key:'',speed:1,last:null,filter:'all'},S||{});
+let saveWarned=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast("Couldn't save. Is private browsing on?")}}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const hm=s=>{s=Math.max(0,Math.round((s||0)/60));const h=Math.floor(s/60),m=s%60;return h?`${h}h ${m}m`:`${m}m`};
+const iso=d=>{const m=/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d||'');return m?(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0):0};
+const len=v=>{if(!v)return 0;v=String(v);return v.includes(':')?v.split(':').reduce((a,b)=>a*60+(parseFloat(b)||0),0):parseFloat(v)||0};
+const thumb=t=>(t&&(t.maxres||t.standard||t.high||t.medium||t.default)||{}).url||'';
+const clean=t=>{const c=String(t).replace(/[\[(【]?\s*(full|complete|unabridged)?\s*(length)?\s*audio\s*-?\s*books?\s*[\])】]?/ig,' ').replace(/\s{2,}/g,' ').replace(/^[\s|\-–—:]+|[\s|\-–—:]+$/g,'').trim();return c.length>2?c:t};
+
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+
+/* ---------- progress ---------- */
+function prog(b){
+ if(b.done)return 1;
+ const c=b.chapters,tot=c.reduce((a,x)=>a+(x.d||0),0);
+ if(tot>0&&c.every(x=>x.d)){let p=b.pos||0;for(let i=0;i<b.ch;i++)p+=c[i].d;return Math.min(1,p/tot)}
+ const d=c[b.ch]&&c[b.ch].d;return Math.min(1,(b.ch+(d?(b.pos||0)/d:0))/c.length);
+}
+function leftTxt(b){
+ const c=b.chapters;if(!c.every(x=>x.d))return c.length>1?`${c.length-b.ch} chapters left`:'';
+ let r=c[b.ch].d-(b.pos||0);for(let i=b.ch+1;i<c.length;i++)r+=c[i].d;return hm(r)+' left';
+}
+
+/* ---------- library ---------- */
+const cover=b=>{const p=prog(b);return `${b.cover?`<img src="${esc(b.cover)}" alt="" loading="lazy">`:`<span>${esc(b.title.slice(0,60))}</span>`}${b.opened&&p>0?`<i class="rib" style="--p:${p.toFixed(3)}"></i>`:''}`};
+const FILTERS=[['all','All'],['going','Listening'],['new','Not started'],['done','Finished']];
+function renderLib(){
+ const books=[...S.books].sort((a,b)=>(b.opened||b.added)-(a.opened||a.added));
+ const c=books.find(b=>b.id===S.last&&!b.done)||books.find(b=>b.opened&&!b.done);
+ $('#cont').innerHTML=c?`<div class="cont"><button data-a="open" data-v="${esc(c.id)}" class="cover" aria-label="Open player">${cover(c)}</button><div><button data-a="open" data-v="${esc(c.id)}" style="text-align:left;width:100%"><div class="k">Continue listening</div><h2>${esc(c.title)}</h2><small>${esc(c.author||'')}${c.author?' · ':''}${esc(leftTxt(c))}</small></button><div class="row"><button class="big" data-a="cplay" data-v="${esc(c.id)}" aria-label="Play or pause"><svg class="i"><use class="ppi${cur&&cur.id===c.id?'':' x'}" href="#i-${cur&&cur.id===c.id&&playing?'pause':'play'}"/></svg></button><div class="bar"><i style="width:${(prog(c)*100).toFixed(1)}%"></i></div></div></div></div>`:'';
+ $('#empty').hidden=books.length>0;$('#shelf').hidden=!books.length;
+ $('#chips').innerHTML=FILTERS.map(([k,l])=>`<button class="chip${S.filter===k?' on':''}" data-a="filter" data-v="${k}">${l}</button>`).join('');
+ const f=S.filter,list=books.filter(b=>f==='all'||(f==='done'?b.done:f==='going'?(b.opened&&!b.done):!b.opened));
+ $('#grid').innerHTML=list.map(b=>`<button class="book" data-a="open" data-v="${esc(b.id)}"><div class="cover">${cover(b)}</div><b>${esc(b.title)}</b><small>${b.done?'Finished':esc(b.author||(b.src==='yt'?'YouTube':'MP3'))}</small>${b.opened&&!b.done?`<div class="bar"><i style="width:${(prog(b)*100).toFixed(1)}%"></i></div>`:''}</button>`).join('');
+ $('#none').hidden=list.length>0;
+}
+
+/* ---------- engine ---------- */
+const au=$('#au');
+let cur=null,want=false,playing=false,yt=null,ytReady=false,ytPending=null,ytApiFailed=false,pendingSeek=0,dragging=false,sleep=null,n=0;
+au.defaultPlaybackRate=S.speed;
+
+window.onYouTubeIframeAPIReady=()=>{
+ yt=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,modestbranding:1,iv_load_policy:3},events:{
+  onReady:()=>{ytReady=true;if(ytPending){const f=ytPending;ytPending=null;f()}},
+  onStateChange:e=>{
+   if(!cur||cur.src!=='yt')return;
+   if(e.data===1){playing=true;try{yt.setPlaybackRate(S.speed)}catch(_){}const c=cur.chapters[cur.ch],d=yt.getDuration();if(d&&!c.d){c.d=d;save()}}
+   else if(e.data===2){playing=false;savePos()}
+   else if(e.data===0){playing=false;chapterEnded()}
+   renderPlay();
+  },
+  onError:e=>{toast(e.data===101||e.data===150?"This video's owner blocks playing it outside YouTube. Use the YouTube button.":"YouTube couldn't play this one.")},
+  onAutoplayBlocked:()=>toast('Tap the video once to start it. iPhone needs that the first time.')
+ }});
+};
+(()=>{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytApiFailed=true};document.head.appendChild(s)})();
+
+function ytMatches(){try{return yt&&ytReady&&yt.getVideoData().video_id===cur.chapters[cur.ch].v&&[0,1,2,3].includes(yt.getPlayerState())}catch(e){return false}}
+function getT(){
+ if(!cur)return 0;
+ if(cur.src==='yt')return ytMatches()?yt.getCurrentTime():(cur.pos||0);
+ return au.readyState>0&&!pendingSeek?au.currentTime:(cur.pos||0);
+}
+function getD(){
+ if(!cur)return 0;let d=0;
+ if(cur.src==='yt'){if(ytMatches())d=yt.getDuration()}else if(isFinite(au.duration))d=au.duration;
+ return d||cur.chapters[cur.ch].d||0;
+}
+function savePos(){if(!cur)return;cur.pos=getT();save()}
+
+function openBook(id,play){
+ const b=S.books.find(x=>x.id===id);if(!b)return;
+ const same=cur&&cur.id===b.id;
+ if(cur&&!same){savePos();stopAll()}
+ cur=b;S.last=b.id;b.opened=b.opened||Date.now();b.touched=Date.now();
+ if(b.done&&!same){b.done=false;b.ch=0;b.pos=0}
+ save();
+ if(!same)loadCh(play);else if(play&&!playing)toggle();
+ renderAll();
+}
+function stopAll(){try{au.pause()}catch(e){}try{if(ytReady)yt.stopVideo()}catch(e){}playing=false}
+function loadCh(play){
+ const c=cur.chapters[cur.ch],start=cur.pos||0;want=!!play;
+ $('#player').dataset.src=cur.src;
+ if(cur.src==='yt'){
+  try{au.pause()}catch(e){}au.removeAttribute('src');
+  if(ytApiFailed){toast("Couldn't reach YouTube. Check your connection.");return}
+  const go=()=>{play?yt.loadVideoById({videoId:c.v,startSeconds:start}):yt.cueVideoById({videoId:c.v,startSeconds:start})};
+  ytReady?go():(ytPending=go);
+ }else{
+  try{if(ytReady)yt.stopVideo()}catch(e){}
+  pendingSeek=start;au.src=c.u;au.playbackRate=S.speed;au.load();
+  if(play)au.play().catch(()=>{});
+ }
+ setMeta();renderPlayer();
+}
+au.addEventListener('loadedmetadata',()=>{
+ if(pendingSeek){try{au.currentTime=pendingSeek}catch(e){}}pendingSeek=0;
+ au.playbackRate=S.speed;
+ if(cur&&cur.src==='mp3'&&isFinite(au.duration)){const c=cur.chapters[cur.ch];if(!c.d){c.d=au.duration;save()}}
+});
+au.addEventListener('play',()=>{if(cur&&cur.src==='mp3'){playing=true;renderPlay()}});
+au.addEventListener('pause',()=>{if(cur&&cur.src==='mp3'){playing=false;savePos();renderPlay()}});
+au.addEventListener('ended',()=>{if(cur&&cur.src==='mp3'){playing=false;chapterEnded();renderPlay()}});
+au.addEventListener('error',()=>{if(want&&cur&&cur.src==='mp3'&&au.getAttribute('src'))toast("Couldn't load this chapter. Check your connection.")});
+
+function toggle(){
+ if(!cur)return;
+ if(cur.src==='yt'){
+  if(!ytReady){toast('YouTube is still loading…');return}
+  if(!ytMatches()&&!playing){loadCh(true);return}
+  playing?yt.pauseVideo():yt.playVideo();
+ }else{
+  if(!au.getAttribute('src')){loadCh(true);return}
+  want=true;au.paused?au.play().catch(()=>toast('Tap play again')):au.pause();
+ }
+}
+function seekTo(t){
+ if(!cur)return;t=Math.max(0,t);const d=getD();if(d)t=Math.min(t,d-1);
+ if(cur.src==='yt'){if(ytMatches())yt.seekTo(t,true)}
+ else if(au.readyState>0)au.currentTime=t;else pendingSeek=t;
+ cur.pos=t;save();tick(true);
+}
+function goCh(i,play){
+ if(!cur||i<0||i>=cur.chapters.length)return;
+ cur.ch=i;cur.pos=0;cur.done=false;save();loadCh(play);renderAll();
+}
+function chapterEnded(){
+ const sleepCh=sleep&&sleep.ch;
+ if(cur.ch<cur.chapters.length-1){
+  if(sleepCh){setSleep(null);goCh(cur.ch+1,false);toast('Sleep timer: stopped at the end of the chapter')}
+  else goCh(cur.ch+1,true);
+ }else{
+  cur.done=true;cur.pos=0;cur.ch=0;save();setSleep(null);renderAll();toast(`You finished ${cur.title}`);
+ }
+}
+
+/* ---------- media session (lock screen) ---------- */
+function setMeta(){
+ if(!('mediaSession' in navigator)||!cur)return;
+ const c=cur.chapters[cur.ch];
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.chapters.length>1?c.t:cur.title,artist:cur.author||'',album:cur.title,artwork:cur.cover?[{src:cur.cover,sizes:'512x512'}]:[]})}catch(e){}
+}
+if('mediaSession' in navigator){
+ const h={play:()=>{if(!playing)toggle()},pause:()=>{if(playing)toggle()},seekbackward:()=>seekTo(getT()-15),seekforward:()=>seekTo(getT()+30),previoustrack:()=>goCh(cur.ch-1,true),nexttrack:()=>goCh(cur.ch+1,true),seekto:e=>seekTo(e.seekTime)};
+ for(const k in h){try{navigator.mediaSession.setActionHandler(k,h[k])}catch(e){}}
+}
+
+/* ---------- player UI ---------- */
+function renderPlay(){
+ document.querySelectorAll('.ppi').forEach(u=>u.setAttribute('href',playing&&!u.classList.contains('x')?'#i-pause':'#i-play'));
+ if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=playing?'playing':'paused'}catch(e){}
+}
+function renderPlayer(){
+ if(!cur)return;
+ const c=cur.chapters[cur.ch],multi=cur.chapters.length>1;
+ $('#pTitle').textContent=cur.title;$('#pAuth').textContent=cur.author||'';
+ $('#art').innerHTML=`<div class="cover">${cover(cur)}</div>`;
+ $('#pCh').textContent=multi?`${cur.ch+1} of ${cur.chapters.length} · ${c.t}`:(cur.src==='yt'?'YouTube':'Audiobook');
+ $('#pLeft').textContent=leftTxt(cur);
+ $('#ytTip').hidden=cur.src!=='yt';
+ const l=$('#ytLink');l.hidden=cur.src!=='yt';if(cur.src==='yt')l.href=`https://www.youtube.com/watch?v=${encodeURIComponent(c.v)}&t=${Math.floor(cur.pos||0)}s`;
+ $('#spd').textContent=S.speed+'×';
+ $('#chl').innerHTML=cur.chapters.map((x,i)=>`<li><button data-a="ch" data-v="${i}" class="${i===cur.ch?'now':''}"><span class="n">${i+1}</span><span class="t">${esc(x.t)}</span><span class="d">${x.d?fmt(x.d):''}</span></button></li>`).join('');
+ document.querySelector('[data-a=prev]').disabled=cur.ch===0;document.querySelector('[data-a=next]').disabled=cur.ch>=cur.chapters.length-1;
+ renderMini();renderPlay();tick(true);
+}
+function renderMini(){
+ const m=$('#mini');m.hidden=!cur;if(!cur)return;
+ $('#mcov').innerHTML=cover(cur);$('#mt').textContent=cur.title;
+ const c=cur.chapters[cur.ch];$('#ms').textContent=cur.chapters.length>1?c.t:(cur.author||leftTxt(cur));
+}
+function renderAll(){renderLib();renderPlayer();renderMini();renderPlay()}
+function tick(force){
+ if(!cur)return;
+ if(playing){cur.pos=getT();if(++n%5===0)save()}
+ if(sleep&&sleep.at){const r=sleep.at-Date.now();if(r<=0){if(playing)toggle();setSleep(null);toast('Sleep timer: paused')}else $('#slp span').textContent=fmt(r/1000)}
+ if(!playing&&!force)return;
+ const d=getD(),t=getT();
+ if(!dragging){$('#scrub').value=d?Math.round(t/d*1000):0;$('#tCur').textContent=fmt(t);$('#tRem').textContent='-'+fmt(d-t)}
+ $('#mbar').style.width=(prog(cur)*100).toFixed(1)+'%';
+ if(n%15===0)$('#pLeft').textContent=leftTxt(cur);
+ if(playing&&'mediaSession' in navigator&&cur.src==='mp3'&&d){try{navigator.mediaSession.setPositionState({duration:d,position:Math.min(t,d),playbackRate:S.speed})}catch(e){}}
+}
+setInterval(()=>tick(false),1000);
+const scrub=$('#scrub');
+scrub.addEventListener('input',()=>{dragging=true;const d=getD(),t=scrub.value/1000*d;$('#tCur').textContent=fmt(t);$('#tRem').textContent='-'+fmt(d-t)});
+scrub.addEventListener('change',()=>{dragging=false;seekTo(scrub.value/1000*getD())});
+
+const SPEEDS=[.75,1,1.1,1.25,1.5,1.75,2];
+function nextSpeed(){
+ S.speed=SPEEDS[(SPEEDS.indexOf(S.speed)+1)%SPEEDS.length];save();
+ au.defaultPlaybackRate=au.playbackRate=S.speed;try{if(ytReady)yt.setPlaybackRate(S.speed)}catch(e){}
+ $('#spd').textContent=S.speed+'×';
+}
+const SLEEPS=[null,15,30,45,60,'ch'];
+function setSleep(v){
+ sleep=v===null?null:v==='ch'?{ch:true,v}:{at:Date.now()+v*60000,v};
+ const b=$('#slp');b.classList.toggle('on',!!sleep);
+ b.querySelector('span').textContent=!sleep?'Sleep':sleep.ch?'End of chapter':fmt(v*60);
+}
+function nextSleep(){const i=SLEEPS.indexOf(sleep?sleep.v:null);const v=SLEEPS[(i+1)%SLEEPS.length];setSleep(v);toast(v===null?'Sleep timer off':v==='ch'?'Stopping at the end of this chapter':`Pausing in ${v} minutes`)}
+
+/* ---------- sheets ---------- */
+const sheet=(id,on)=>{$(id).classList.toggle('on',on);document.body.style.overflow=document.querySelector('.sheet.on')?'hidden':''};
+let tab='yt';
+function renderAdd(){
+ ['yt','lv','paste'].forEach(k=>$('#t'+k).hidden=k!==tab);
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
+ $('#noKey').hidden=!!S.key;$('#ytF').hidden=!S.key;$('#ytHint').hidden=!S.key;
+}
+
+/* ---------- adding books ---------- */
+const has=ref=>S.books.some(b=>b.ref===ref);
+function addBook(b){
+ if(b.ref&&has(b.ref))throw new Error('That book is already on your shelf');
+ if(!b.chapters.length)throw new Error('No playable chapters found');
+ const bk=Object.assign({id:uid(),added:Date.now(),ch:0,pos:0,author:'',cover:''},b);
+ S.books.push(bk);save();renderLib();return bk;
+}
+async function ytApi(path,params){
+ if(!S.key)throw new Error('Add your YouTube API key in Settings first');
+ const u=new URL('https://www.googleapis.com/youtube/v3/'+path);
+ for(const k in params)if(params[k]!==undefined&&params[k]!=='')u.searchParams.set(k,params[k]);
+ u.searchParams.set('key',S.key);
+ let j;try{j=await (await fetch(u)).json()}catch(e){throw new Error("Couldn't reach YouTube")}
+ if(j.error){const r=(j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||'';throw new Error(r==='quotaExceeded'?"Today's YouTube search limit is used up. It resets tomorrow.":/key/i.test(r+j.error.message)?'YouTube rejected the API key. Check it in Settings.':j.error.message||'YouTube error')}
+ return j;
+}
+async function addYtVideo(id){
+ let title='YouTube audiobook',author='',cv=`https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`,d=0;
+ if(S.key){const j=await ytApi('videos',{part:'snippet,contentDetails',id});const it=j.items&&j.items[0];if(!it)throw new Error('Video not found');title=dec(it.snippet.title);author=dec(it.snippet.channelTitle);cv=thumb(it.snippet.thumbnails)||cv;d=iso(it.contentDetails.duration)}
+ else{try{const j=await (await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id))).json();title=j.title||title;author=j.author_name||''}catch(e){}}
+ return addBook({title:clean(title),author,cover:cv,src:'yt',ref:'yt:'+id,chapters:[{t:title,v:id,d}]});
+}
+async function addYtList(pid){
+ const m=await ytApi('playlists',{part:'snippet',id:pid});const p=m.items&&m.items[0];if(!p)throw new Error('Playlist not found (it may be private)');
+ let items=[],tok='';
+ for(let i=0;i<20;i++){const j=await ytApi('playlistItems',{part:'snippet,contentDetails',maxResults:50,playlistId:pid,pageToken:tok});items.push(...(j.items||[]));tok=j.nextPageToken;if(!tok)break}
+ const ch=items.filter(x=>x.contentDetails&&!/^(Private|Deleted) video$/.test(x.snippet.title)).map(x=>({t:dec(x.snippet.title),v:x.contentDetails.videoId,d:0}));
+ for(let i=0;i<ch.length;i+=50){const part=ch.slice(i,i+50),j=await ytApi('videos',{part:'contentDetails',id:part.map(c=>c.v).join(',')}),dm={};(j.items||[]).forEach(v=>dm[v.id]=iso(v.contentDetails.duration));part.forEach(c=>c.d=dm[c.v]||0)}
+ return addBook({title:clean(dec(p.snippet.title)),author:dec(p.snippet.channelTitle),cover:thumb(p.snippet.thumbnails),src:'yt',ref:'ytl:'+pid,chapters:ch});
+}
+async function addArchive(id){
+ let j;try{j=await (await fetch('https://archive.org/metadata/'+encodeURIComponent(id))).json()}catch(e){throw new Error("Couldn't reach archive.org")}
+ if(!j||!j.files)throw new Error('Not found on archive.org');
+ const mp3=j.files.filter(f=>/\.mp3$/i.test(f.name));
+ let use=[];for(const f of ['64Kbps MP3','128Kbps MP3','VBR MP3']){use=mp3.filter(x=>x.format===f);if(use.length)break}
+ if(!use.length)use=mp3;if(!use.length)throw new Error('No MP3 files in that item');
+ use.sort((a,b)=>(parseInt(a.track)||0)-(parseInt(b.track)||0)||a.name.localeCompare(b.name,undefined,{numeric:true}));
+ const md=j.metadata||{},cr=Array.isArray(md.creator)?md.creator.join(', '):(md.creator||'');
+ return addBook({title:clean(String(Array.isArray(md.title)?md.title[0]:md.title||id)),author:cr,cover:`https://archive.org/services/img/${encodeURIComponent(id)}`,src:'mp3',ref:'ia:'+id,
+  chapters:use.map(f=>({t:f.title||f.name.replace(/\.mp3$/i,'').replace(/_/g,' '),u:`https://archive.org/download/${encodeURIComponent(id)}/${f.name.split('/').map(encodeURIComponent).join('/')}`,d:len(f.length)}))});
+}
+function parseYT(s){
+ try{const u=new URL(s.trim()),h=u.hostname.replace(/^(www|m|music)\./,'');
+  if(h==='youtu.be')return{v:u.pathname.slice(1).split('/')[0],list:u.searchParams.get('list')};
+  if(h==='youtube.com'||h==='youtube-nocookie.com'){let v=u.searchParams.get('v');const m=u.pathname.match(/^\/(shorts|live|embed)\/([\w-]{11})/);if(m)v=m[2];return{v,list:u.searchParams.get('list')}}
+ }catch(e){}return null;
+}
+async function fromPaste(){
+ const txt=$('#pLink').value.trim();if(!txt)throw new Error('Paste a link first');
+ const lines=txt.split(/\s+/).filter(Boolean),y=parseYT(lines[0]);
+ if(y&&(y.v||y.list)){
+  const list=y.list&&!/^(RD|UL|LL|WL)/.test(y.list)?y.list:null;
+  if(list&&S.key)return addYtList(list);
+  if(y.v)return addYtVideo(y.v);
+  throw new Error('Adding a playlist needs your YouTube API key (see Settings)');
+ }
+ const a=lines[0].match(/archive\.org\/(?:details|download)\/([^/?#\s]+)/);if(a)return addArchive(a[1]);
+ const urls=lines.filter(l=>/^https?:\/\/\S+\.(mp3|m4a|m4b|aac|ogg|opus|wav)(\?\S*)?$/i.test(l));
+ if(urls.length){let t=decodeURIComponent(urls[0].split('/').pop().split('?')[0]).replace(/\.\w+$/,'').replace(/[_-]+/g,' ');
+  return addBook({title:t,src:'mp3',ref:'url:'+urls[0],chapters:urls.map((u,i)=>({t:urls.length>1?`Part ${i+1}`:t,u,d:0}))})}
+ throw new Error("That isn't a YouTube, archive.org or audio file link");
+}
+
+/* ---------- search ---------- */
+let ytRes=[],lvRes=[];
+const loading=el=>{el.innerHTML='<li style="display:block;border:0"><span class="spin"></span>Searching…</li>'};
+const resRow=(r,img)=>`<li><img src="${esc(img)}" alt="" loading="lazy"><div><b>${esc(r.title)}</b><small>${r.tag?`<span class="tag">${esc(r.tag)}</span>`:''}${esc(r.by)}</small></div><button class="add" data-a="addRes" data-v="${esc(r.key)}"${has(r.ref)?' disabled':''}>${has(r.ref)?'Added':'Add'}</button></li>`;
+$('#ytF').addEventListener('submit',async e=>{
+ e.preventDefault();let q=$('#ytQ').value.trim();if(!q)return;$('#ytQ').blur();
+ const el=$('#ytR');loading(el);
+ try{
+  const j=await ytApi('search',{part:'snippet',type:'video,playlist',maxResults:25,q:/audio ?book/i.test(q)?q:q+' audiobook'});
+  ytRes=(j.items||[]).map(x=>{const pl=x.id.kind==='youtube#playlist',id=pl?x.id.playlistId:x.id.videoId;return{key:'y'+(pl?'l':'v')+':'+id,ref:(pl?'ytl:':'yt:')+id,id,pl,title:dec(x.snippet.title),by:dec(x.snippet.channelTitle),tag:pl?'Playlist':'Video',img:thumb(x.snippet.thumbnails)}});
+  el.innerHTML=ytRes.length?ytRes.map(r=>resRow(r,r.img)).join(''):'<li style="display:block;border:0" class="note">No results. Try the title and author.</li>';
+ }catch(err){el.innerHTML='';toast(err.message)}
+});
+$('#lvF').addEventListener('submit',async e=>{
+ e.preventDefault();const q=$('#lvQ').value.replace(/[():"\\\[\]{}^~*?!]/g,' ').trim();if(!q)return;$('#lvQ').blur();
+ const el=$('#lvR');loading(el);
+ try{
+  const p=new URLSearchParams();p.set('q',`collection:(librivoxaudio) AND (title:(${q}) OR creator:(${q}))`);['identifier','title','creator'].forEach(f=>p.append('fl[]',f));p.set('rows','30');p.set('output','json');p.append('sort[]','downloads desc');
+  const j=await (await fetch('https://archive.org/advancedsearch.php?'+p)).json();
+  lvRes=((j.response&&j.response.docs)||[]).map(d=>({key:'ia:'+d.identifier,ref:'ia:'+d.identifier,id:d.identifier,title:String(Array.isArray(d.title)?d.title[0]:d.title||d.identifier).replace(/\s*\(version \d+\)/i,'').replace(/^LibriVox:\s*/i,''),by:Array.isArray(d.creator)?d.creator.join(', '):(d.creator||''),img:`https://archive.org/services/img/${encodeURIComponent(d.identifier)}`}));
+  el.innerHTML=lvRes.length?lvRes.map(r=>resRow(r,r.img)).join(''):'<li style="display:block;border:0" class="note">No LibriVox recordings found. LibriVox only has public-domain books, mostly published before 1929.</li>';
+ }catch(err){el.innerHTML='';toast("Couldn't reach archive.org")}
+});
+async function busy(btn,fn,label){
+ const old=btn.textContent;btn.disabled=true;btn.textContent='Adding…';
+ try{const b=await fn();btn.textContent=label||'Added';toast(`Added ${b.title}`);return b}
+ catch(e){btn.disabled=false;btn.textContent=old;toast(e.message)}
+}
+
+/* ---------- edit ---------- */
+let editing=null;
+function openEdit(){if(!cur)return;editing=cur;$('#eT').value=cur.title;$('#eA').value=cur.author||'';$('#eDone').textContent=cur.done?'Mark not finished':'Mark finished';const d=$('#eDel');d.textContent='Remove from shelf';d.dataset.arm='';$('#ed').hidden=false}
+const closeEdit=()=>{$('#ed').hidden=true;editing=null};
+
+/* ---------- clicks ---------- */
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-a]');if(!t||t.disabled)return;
+ const a=t.dataset.a,v=t.dataset.v;
+ switch(a){
+  case 'add':renderAdd();sheet('#addS',true);break;
+  case 'closeA':sheet('#addS',false);break;
+  case 'settings':$('#kIn').value=S.key;sheet('#setS',true);break;
+  case 'closeS':sheet('#setS',false);break;
+  case 'tab':tab=v;renderAdd();break;
+  case 'filter':S.filter=v;save();renderLib();break;
+  case 'open':openBook(v,false);sheet('#player',true);break;
+  case 'cplay':if(cur&&cur.id===v){toggle()}else{openBook(v,true);if(cur.src==='yt')sheet('#player',true)}break;
+  case 'player':sheet('#player',true);break;
+  case 'closeP':sheet('#player',false);$('#chl').hidden=true;break;
+  case 'chapters':{const l=$('#chl');l.hidden=!l.hidden;if(!l.hidden){const n=l.querySelector('.now');n&&n.scrollIntoView({block:'center',behavior:'smooth'})}break}
+  case 'ch':goCh(+v,true);break;
+  case 'toggle':toggle();break;
+  case 'b15':seekTo(getT()-15);break;
+  case 'f30':seekTo(getT()+30);break;
+  case 'prev':if(getT()>10)seekTo(0);else goCh(cur.ch-1,playing);break;
+  case 'next':goCh(cur.ch+1,playing);break;
+  case 'speed':nextSpeed();break;
+  case 'sleep':nextSleep();break;
+  case 'edit':openEdit();break;
+  case 'eClose':closeEdit();break;
+  case 'eSave':if(editing){editing.title=$('#eT').value.trim()||editing.title;editing.author=$('#eA').value.trim();save();setMeta();renderAll()}closeEdit();break;
+  case 'eRestart':if(editing){editing.done=false;goCh(0,false);seekTo(0);toast('Back to the beginning')}closeEdit();break;
+  case 'eDone':if(editing){editing.done=!editing.done;if(editing.done){stopAll();editing.ch=0;editing.pos=0;loadCh(false)}save();renderAll()}closeEdit();break;
+  case 'eDel':
+   if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Tap again to remove';break}
+   if(editing){const id=editing.id;stopAll();S.books=S.books.filter(b=>b.id!==id);if(S.last===id)S.last=null;cur=null;save();sheet('#player',false);renderAll();toast('Removed')}closeEdit();break;
+  case 'addRes':{
+   const r=ytRes.concat(lvRes).find(x=>x.key===v);if(!r)break;
+   await busy(t,()=>r.ref.startsWith('ia:')?addArchive(r.id):r.pl?addYtList(r.id):addYtVideo(r.id));break}
+  case 'paste':{const b=await busy(t,fromPaste,'Add to shelf');if(b){const ti=$('#pT').value.trim(),au2=$('#pA').value.trim();if(ti)b.title=ti;if(au2)b.author=au2;save();renderLib();$('#pLink').value=$('#pT').value=$('#pA').value='';t.disabled=false;t.textContent='Add to shelf'}break}
+  case 'saveKey':S.key=$('#kIn').value.trim();save();renderAdd();toast(S.key?'Key saved':'Key removed');if(S.key)sheet('#setS',false);break;
+  case 'clearKey':S.key='';$('#kIn').value='';save();renderAdd();toast('Key removed');break;
+  case 'export':{savePos();const blob=new Blob([JSON.stringify({app:'thenook',v:1,books:S.books},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='the-nook-backup.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);break}
+ }
+});
+$('#ed').addEventListener('click',e=>{if(e.target.id==='ed')closeEdit()});
+$('#imp').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const j=JSON.parse(await f.text());if(!Array.isArray(j.books))throw 0;let k=0;
+  for(const b of j.books){if(!b||!b.id||!Array.isArray(b.chapters))continue;const i=S.books.findIndex(x=>x.id===b.id);if(i>=0)S.books[i]=b;else S.books.push(b);k++}
+  save();renderAll();toast(`Imported ${k} book${k===1?'':'s'}`)}catch(err){toast("That file isn't a Nook backup")}
+ e.target.value='';
+});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();toggle()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos()});
+window.addEventListener('pagehide',savePos);
+
+/* ---------- start ---------- */
+const last=S.books.find(b=>b.id===S.last);
+if(last){cur=last;loadCh(false)}
+renderAll();
+}
+</script>
+</body>
+</html>
