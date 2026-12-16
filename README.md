@@ -8,6 +8,8 @@ A cozy little shelf for audiobooks. The Nook keeps the free audiobooks I listen 
 
 - **One shelf for everything** – YouTube videos, YouTube playlists (each video becomes a chapter), and free LibriVox MP3 audiobooks
 - **Picks up where you left off** – saves your place in every book; "Continue listening" sits at the top
+- **Real book covers** – looks up the actual cover on Open Library (then Google Books); if none is found, draws a clean typeset cover
+- **Automatic chapters** – for a single long YouTube video, reads chapter timestamps from the description or top comments and splits the book into chapters
 - **Ribbon bookmarks** – each cover's red ribbon grows as you get further into the book
 - **Player controls** – back 15s / forward 30s, chapter skipping, scrubber, and speed from 0.75× to 2×
 - **Sleep timer** – 15, 30, 45, or 60 minutes, or stop at the end of the chapter

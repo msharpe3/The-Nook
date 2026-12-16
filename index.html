@@ -43,10 +43,16 @@ header .wrap{display:flex;align-items:center;gap:6px;height:60px}
 .cont .row{display:flex;align-items:center;gap:12px;margin-top:10px}
 .cont .bar{flex:1;background:color-mix(in srgb,var(--bg) 22%,transparent)}
 .big{width:52px;height:52px;border-radius:50%;background:var(--rib);color:#fff;display:grid;place-items:center;flex:none}
-.cover{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:linear-gradient(150deg,var(--sf2),var(--sf));box-shadow:var(--sh)}
+.cover{position:relative;aspect-ratio:2/3;container-type:inline-size;border-radius:3px 7px 7px 3px;overflow:hidden;background:linear-gradient(150deg,var(--sf2),var(--sf));box-shadow:var(--sh)}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
-.cover span{position:absolute;inset:0;padding:12px 26px 12px 12px;font:600 15px/1.15 Fraunces,Georgia,serif;display:flex;align-items:flex-end;overflow:hidden}
-.rib{position:absolute;top:0;right:12%;width:14px;height:calc(14% + 62% * var(--p));background:var(--rib);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 7px),0 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));transition:height .4s}
+.cover::after{content:'';position:absolute;left:0;top:0;bottom:0;width:7%;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.16) 45%,transparent);pointer-events:none;z-index:1}
+.gc{position:absolute;inset:0;background:var(--cb);color:var(--cf);display:flex;flex-direction:column;align-items:center;text-align:center;padding:16cqw 14cqw 11cqw 14cqw}
+.gc::before{content:'';position:absolute;inset:5cqw 5cqw 5cqw 8cqw;border:max(1px,.8cqw) solid var(--cf);opacity:.45}
+.gc .gt{font:700 clamp(8px,12.5cqw,44px)/1.04 Fraunces,Georgia,serif;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.gc i{flex:none;width:18cqw;height:max(1px,.9cqw);background:var(--cf);opacity:.75;margin:8cqw 0}
+.gc .ga{font:600 clamp(6px,6.6cqw,20px)/1.2 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;margin-top:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gc u{position:absolute;inset:auto 0 0;height:9cqw;background:var(--cf);opacity:.12}
+.rib{position:absolute;z-index:2;top:0;right:2.5cqw;width:max(5px,7cqw);height:calc(14% + 62% * var(--p));background:var(--rib);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 7px),0 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));transition:height .4s}
 .shelf h2{font-size:24px;margin-bottom:10px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 16px;scrollbar-width:none}
 .chip{height:36px;padding:0 14px;border-radius:18px;background:var(--sf);font-size:14px;font-weight:500;white-space:nowrap;flex:none}
@@ -64,8 +70,9 @@ header .wrap{display:flex;align-items:center;gap:6px;height:60px}
 .none{color:var(--mute);font-size:15px;padding:12px 0}
 .mini{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:15;background:var(--sf);border:1px solid var(--line);border-radius:18px;display:flex;align-items:center;gap:8px;padding:8px;box-shadow:var(--sh);max-width:720px;margin:0 auto}
 .mini>.go{display:flex;align-items:center;gap:10px;flex:1;text-align:left;overflow:hidden}
-.mini .cover{width:46px;flex:none;border-radius:8px;box-shadow:none}
-.mini .cover span{font-size:9px;padding:4px}
+.mini .cover{width:38px;flex:none;border-radius:2px 4px 4px 2px;box-shadow:0 2px 6px -2px rgba(0,0,0,.4)}
+.mini .rib{width:5px;right:2px}
+.mini .gc .gt,.mini .gc .ga,.mini .gc i{display:none}
 .mini .tx{overflow:hidden}
 .mini b,.mini small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini b{font-size:15px}
@@ -78,9 +85,8 @@ header .wrap{display:flex;align-items:center;gap:6px;height:60px}
 .sh h2{flex:1;font-size:22px}
 .sh .lbl{flex:1;text-align:center;font-size:14px;font-weight:500;color:var(--mute)}
 .pl{max-width:520px;margin:0 auto;padding:0 20px;display:flex;flex-direction:column;gap:14px}
-.art{width:min(100%,320px);margin:4px auto 4px;aspect-ratio:1}
-.art .cover{height:100%;border-radius:16px}
-.art .rib{width:20px}
+.art{width:min(62%,250px);margin:6px auto 8px;aspect-ratio:2/3}
+.art .cover{height:100%;border-radius:4px 10px 10px 4px}
 /* YouTube player stays loaded for sound but sits hidden behind the cover; it only shows if iPhone needs a tap to start */
 .pl{position:relative}
 #ytwrap{position:absolute;top:70px;left:20px;width:240px;height:135px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden}
@@ -313,6 +319,8 @@ label{font-size:14px;font-weight:600;display:block;margin:12px 0 6px}
  <h3>Edit book</h3>
  <label for="eT">Title</label><input class="in" id="eT" autocomplete="off">
  <label for="eA">Author</label><input class="in" id="eA" autocomplete="off">
+ <label for="eC">Cover image link (optional)</label><input class="in" id="eC" type="url" autocomplete="off" autocapitalize="off" placeholder="Leave empty for an automatic cover">
+ <div class="row2"><button class="btn ghost" data-a="eCover">Find cover</button><button class="btn ghost" data-a="eChaps" id="eChaps">Find chapters</button></div>
  <div class="row2"><button class="btn" data-a="eSave">Save</button><button class="btn ghost" data-a="eRestart">Start over</button><button class="btn ghost" data-a="eDone" id="eDone">Mark finished</button></div>
  <div class="row2"><button class="btn danger" data-a="eDel" id="eDel">Remove from shelf</button><button class="btn ghost" data-a="eClose">Cancel</button></div>
 </div></div>
@@ -357,7 +365,10 @@ function leftTxt(b){
 }
 
 /* ---------- library ---------- */
-const cover=b=>{const p=prog(b);return `${b.cover?`<img src="${esc(b.cover)}" alt="" loading="lazy">`:`<span>${esc(b.title.slice(0,60))}</span>`}${b.opened&&p>0?`<i class="rib" style="--p:${p.toFixed(3)}"></i>`:''}`};
+const PAL=[['#7a1f2b','#f3e6d0'],['#1f3a5f','#efe4cf'],['#24493d','#f1e8d2'],['#b5832a','#1d1a16'],['#16595a','#f2ead8'],['#4b2a4f','#f0e3d3'],['#2b2b2e','#e9c46a'],['#a4452c','#f6ecdc'],['#33415c','#f4d58d'],['#5c4033','#f1e3c8']];
+const hash=str=>{let h=7;for(const ch of String(str))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
+const gen=b=>{const[bg,fg]=PAL[hash(b.title)%PAL.length];return `<div class="gc" style="--cb:${bg};--cf:${fg}"><span class="gt">${esc(b.title)}</span><i></i><span class="ga">${esc(b.author||'')}</span><u></u></div>`};
+const cover=b=>{const p=prog(b);return `${gen(b)}${b.cv&&b.cover?`<img src="${esc(b.cover)}" alt="" loading="lazy" style="position:absolute;inset:0" onerror="this.remove()">`:''}${b.opened&&p>0?`<i class="rib" style="--p:${p.toFixed(3)}"></i>`:''}`};
 const FILTERS=[['all','All'],['going','Listening'],['new','Not started'],['done','Finished']];
 function renderLib(){
  const books=[...S.books].sort((a,b)=>(b.upd||b.opened||b.added)-(a.upd||a.opened||a.added));
@@ -394,15 +405,17 @@ window.onYouTubeIframeAPIReady=()=>{
 let startTimer=null;
 function showVid(on){clearTimeout(startTimer);$('#ytwrap').classList.toggle('show',on);$('#tapNote').hidden=!on;if(on)sheet('#player',true)}
 function checkStart(){clearTimeout(startTimer);startTimer=setTimeout(()=>{if(cur&&cur.src==='yt'&&!playing)showVid(true)},2500)}
+const off=c=>(c&&c.s)||0;
+const marked=c=>c&&c.s!=null;
 function ytMatches(){try{return yt&&ytReady&&yt.getVideoData().video_id===cur.chapters[cur.ch].v&&[0,1,2,3].includes(yt.getPlayerState())}catch(e){return false}}
 function getT(){
  if(!cur)return 0;
- if(cur.src==='yt')return ytMatches()?yt.getCurrentTime():(cur.pos||0);
+ if(cur.src==='yt')return ytMatches()?Math.max(0,yt.getCurrentTime()-off(cur.chapters[cur.ch])):(cur.pos||0);
  return au.readyState>0&&!pendingSeek?au.currentTime:(cur.pos||0);
 }
 function getD(){
  if(!cur)return 0;let d=0;
- if(cur.src==='yt'){if(ytMatches())d=yt.getDuration()}else if(isFinite(au.duration))d=au.duration;
+ if(cur.src==='yt'){if(marked(cur.chapters[cur.ch]))return cur.chapters[cur.ch].d||0;if(ytMatches())d=yt.getDuration()}else if(isFinite(au.duration))d=au.duration;
  return d||cur.chapters[cur.ch].d||0;
 }
 function savePos(){if(!cur)return;cur.pos=getT();touch(cur);save()}
@@ -424,7 +437,7 @@ function loadCh(play){
  if(cur.src==='yt'){
   try{au.pause()}catch(e){}au.removeAttribute('src');
   if(ytApiFailed){toast("Couldn't reach YouTube. Check your connection.");return}
-  const go=()=>{if(play){yt.loadVideoById({videoId:c.v,startSeconds:start});checkStart()}else yt.cueVideoById({videoId:c.v,startSeconds:start})};
+  const go=()=>{const st=off(c)+start;if(play){yt.loadVideoById({videoId:c.v,startSeconds:st});checkStart()}else yt.cueVideoById({videoId:c.v,startSeconds:st})};
   ytReady?go():(ytPending=go);
  }else{
   try{if(ytReady)yt.stopVideo()}catch(e){}
@@ -455,13 +468,36 @@ function toggle(){
  }
 }
 function seekTo(t){
- if(!cur)return;t=Math.max(0,t);const d=getD();if(d)t=Math.min(t,d-1);
+ if(!cur)return;
+ const c0=cur.chapters[cur.ch];
+ if(cur.src==='yt'&&marked(c0)){
+  /* chapters inside one video: skipping can cross into the next or previous chapter */
+  const last=cur.chapters.filter(x=>x.v===c0.v).reduce((a,x)=>Math.max(a,x.s+x.d),0);
+  const abs=Math.min(Math.max(0,c0.s+t),Math.max(0,last-1));
+  if(ytMatches())yt.seekTo(abs,true);
+  syncCh(abs,false);cur.pos=abs-cur.chapters[cur.ch].s;save();tick(true);return;
+ }
+ t=Math.max(0,t);const d=getD();if(d)t=Math.min(t,d-1);
  if(cur.src==='yt'){if(ytMatches())yt.seekTo(t,true)}
  else if(au.readyState>0)au.currentTime=t;else pendingSeek=t;
  cur.pos=t;save();tick(true);
 }
+function syncCh(abs,live){
+ const c0=cur.chapters[cur.ch];let i=cur.ch;
+ cur.chapters.forEach((x,k)=>{if(x.v===c0.v&&marked(x)&&x.s<=abs+0.25)i=k});
+ if(i===cur.ch)return false;
+ const fwd=i>cur.ch;cur.ch=i;cur.pos=Math.max(0,abs-cur.chapters[i].s);touch(cur);save();
+ if(live&&fwd&&sleep&&sleep.ch){try{yt.pauseVideo()}catch(e){}setSleep(null);toast('Sleep timer: stopped at the end of the chapter')}
+ setMeta();renderPlayer();renderLib();return true;
+}
 function goCh(i,play){
  if(!cur||i<0||i>=cur.chapters.length)return;
+ const a=cur.chapters[cur.ch],b=cur.chapters[i];
+ if(cur.src==='yt'&&marked(b)&&a.v===b.v&&ytMatches()){
+  cur.ch=i;cur.pos=0;cur.done=false;touch(cur);save();yt.seekTo(b.s,true);
+  if(play&&!playing){yt.playVideo();checkStart()}
+  setMeta();renderAll();return;
+ }
  cur.ch=i;cur.pos=0;cur.done=false;touch(cur);save();loadCh(play);renderAll();
 }
 function chapterEnded(){
@@ -478,7 +514,7 @@ function chapterEnded(){
 function setMeta(){
  if(!('mediaSession' in navigator)||!cur)return;
  const c=cur.chapters[cur.ch];
- try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.chapters.length>1?c.t:cur.title,artist:cur.author||'',album:cur.title,artwork:cur.cover?[{src:cur.cover,sizes:'512x512'}]:[]})}catch(e){}
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.chapters.length>1?c.t:cur.title,artist:cur.author||'',album:cur.title,artwork:cur.cv&&cur.cover?[{src:cur.cover,sizes:'512x768'}]:[]})}catch(e){}
 }
 if('mediaSession' in navigator){
  const h={play:()=>{if(!playing)toggle()},pause:()=>{if(playing)toggle()},seekbackward:()=>seekTo(getT()-15),seekforward:()=>seekTo(getT()+30),previoustrack:()=>goCh(cur.ch-1,true),nexttrack:()=>goCh(cur.ch+1,true),seekto:e=>seekTo(e.seekTime)};
@@ -498,7 +534,7 @@ function renderPlayer(){
  $('#pCh').textContent=multi?`${cur.ch+1} of ${cur.chapters.length} · ${c.t}`:(cur.src==='yt'?'YouTube':'Audiobook');
  $('#pLeft').textContent=leftTxt(cur);
  $('#ytTip').hidden=cur.src!=='yt';if(cur.src!=='yt')showVid(false);
- const l=$('#ytLink');l.hidden=cur.src!=='yt';if(cur.src==='yt')l.href=`https://www.youtube.com/watch?v=${encodeURIComponent(c.v)}&t=${Math.floor(cur.pos||0)}s`;
+ const l=$('#ytLink');l.hidden=cur.src!=='yt';if(cur.src==='yt')l.href=`https://www.youtube.com/watch?v=${encodeURIComponent(c.v)}&t=${Math.floor(off(c)+(cur.pos||0))}s`;
  $('#spd').textContent=S.speed+'×';
  $('#chl').innerHTML=cur.chapters.map((x,i)=>`<li><button data-a="ch" data-v="${i}" class="${i===cur.ch?'now':''}"><span class="n">${i+1}</span><span class="t">${esc(x.t)}</span><span class="d">${x.d?fmt(x.d):''}</span></button></li>`).join('');
  document.querySelector('[data-a=prev]').disabled=cur.ch===0;document.querySelector('[data-a=next]').disabled=cur.ch>=cur.chapters.length-1;
@@ -512,6 +548,7 @@ function renderMini(){
 function renderAll(){renderLib();renderPlayer();renderMini();renderPlay()}
 function tick(force){
  if(!cur)return;
+ if(playing&&cur.src==='yt'&&marked(cur.chapters[cur.ch])&&ytMatches()){const c=cur.chapters[cur.ch],abs=yt.getCurrentTime();if(abs>=c.s+c.d-0.2||abs<c.s-1)syncCh(abs,true)}
  if(playing){cur.pos=getT();if(++n%5===0){touch(cur);save()}}
  if(sleep&&sleep.at){const r=sleep.at-Date.now();if(r<=0){if(playing)toggle();setSleep(null);toast('Sleep timer: paused')}else $('#slp span').textContent=fmt(r/1000)}
  if(!playing&&!force)return;
@@ -557,6 +594,56 @@ function addBook(b){
  const bk=Object.assign({id:uid(),added:Date.now(),upd:Date.now(),ch:0,pos:0,author:'',cover:''},b);
  S.books.push(bk);save();renderLib();return bk;
 }
+const addBookC=b=>{const bk=addBook(b);fetchCover(bk);return bk};
+
+/* ---------- real book covers: Open Library, then Google Books ---------- */
+function coverQuery(b){
+ let t=b.title,a=b.author||'';
+ const st=splitTitle(t);if(st.a&&!a)a=st.a;t=st.t;
+ t=t.replace(/\b(book|part|volume|vol\.?)\s*\d+\b/ig,'').replace(/[#:].*$/,'').replace(/\s{2,}/g,' ').trim();
+ a=a.split(/[,;(&]|\sand\s/)[0].trim();
+ return{t,a};
+}
+async function findCover(b){
+ const{t,a}=coverQuery(b);if(!t)return '';
+ let reached=false;
+ const ol=async q=>{try{const j=await (await fetch('https://openlibrary.org/search.json?'+new URLSearchParams(Object.assign({limit:'8',fields:'cover_i,title'},q)))).json();reached=true;const d=(j.docs||[]).find(x=>x.cover_i);return d?`https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`:''}catch(e){return ''}};
+ let u=a?await ol({title:t,author:a}):'';
+ if(!u){try{const q=`intitle:${t}`+(a?` inauthor:${a}`:'');const j=await (await fetch('https://www.googleapis.com/books/v1/volumes?'+new URLSearchParams({q,maxResults:'6',printType:'books'}))).json();reached=true;const v=(j.items||[]).find(x=>x.volumeInfo&&x.volumeInfo.imageLinks);if(v){const l=v.volumeInfo.imageLinks;u=(l.thumbnail||l.smallThumbnail).replace(/^http:/,'https:').replace('&edge=curl','')}}catch(e){}}
+ if(!u&&!a)u=await ol({title:t});
+ return reached?u:null;
+}
+async function fetchCover(b,force){
+ if(!b||(b.cv&&!force))return;
+ const u=await findCover(b);
+ const live=S.books.find(x=>x.id===b.id);if(!live||u===null)return u===null&&force?'':undefined;
+ live.cv=1;live.cover=u||'';touch(live);save();renderLib();if(cur&&cur.id===live.id){renderPlayer();setMeta()}
+ return u;
+}
+/* one-time tidy-up for books added before real covers and chapter finding */
+async function upgradeOld(){
+ for(const b of S.books.filter(x=>!x.cv)){await fetchCover(b);await new Promise(r=>setTimeout(r,400))}
+ if(!S.key)return;
+ for(const b of S.books.filter(x=>x.src==='yt'&&!x.mk&&x.chapters.length===1)){
+  try{await findChaptersFor(b,true)}catch(e){}
+  const live=S.books.find(x=>x.id===b.id);if(live){live.mk=1;save()}
+  await new Promise(r=>setTimeout(r,400));
+ }
+}
+async function findChaptersFor(b,quiet){
+ const vids=[...new Set(b.chapters.map(c=>c.v))];
+ if(b.src!=='yt'||vids.length!==1)throw new Error('Chapter finding works on single YouTube videos');
+ const r=await findMarks(vids[0]);
+ const live=S.books.find(x=>x.id===b.id);if(!live)return 0;
+ live.mk=1;
+ if(!r.chapters){save();if(!quiet)toast("No chapter timestamps in this video's description or top comments");return 0}
+ const c0=live.chapters[live.ch],abs=off(c0)+(live===cur?getT():(live.pos||0));
+ live.chapters=r.chapters;let i=0;live.chapters.forEach((x,k)=>{if(x.s<=abs+0.25)i=k});
+ live.ch=i;live.pos=Math.max(0,abs-live.chapters[i].s);touch(live);save();
+ if(live===cur){setMeta();renderPlayer()}renderLib();
+ if(!quiet)toast(`Found ${r.chapters.length} chapters`);
+ return r.chapters.length;
+}
 async function ytApi(path,params){
  if(!S.key)throw new Error('Add your YouTube API key in Settings first');
  const u=new URL('https://www.googleapis.com/youtube/v3/'+path);
@@ -566,11 +653,49 @@ async function ytApi(path,params){
  if(j.error){const r=(j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||'';throw new Error(r==='quotaExceeded'?"Today's YouTube search limit is used up. It resets tomorrow.":/key/i.test(r+j.error.message)?'YouTube rejected the API key. Check it in Settings.':j.error.message||'YouTube error')}
  return j;
 }
+/* "No Plan B by Lee Child | Jack Reacher 27 (Audiobook)" -> title + author */
+function splitTitle(raw){
+ let t=clean(dec(raw)),a='';
+ const m=t.match(/^(.*?)\s+(?:by|-|–|—)\s+([A-Z][\w.'’]*(?:\s+(?:[A-Z][\w.'’]*|&|and|de|van|von|le)){1,4})(?=$|\s*[|(\[,:–—-])/);
+ if(m&&/\sby\s/i.test(t.slice(0,m[1].length+5))){t=m[1];a=m[2]}
+ else{const d=t.match(/^(.+?)\s+[-–—]\s+((?:[A-Z][a-z.'’]*\.?\s?){2,3})(?=$|\s*[|(\[])/);if(d&&!/\b(Part|Book|Chapter|Volume|Vol|Full|Complete|Unabridged|Series|Audio)\b/i.test(d[2])){t=d[1];a=d[2]}}
+ t=t.replace(/[\[(【][^\])】]*[\])】]/g,' ').split(/\s+[|–—]\s+|\s\|\s?|\|/)[0].replace(/\s{2,}/g,' ').replace(/[\s,:\-–—]+$/,'').trim();
+ return{t:t||clean(dec(raw)),a:a.trim()};
+}
+function parseMarks(text){
+ const out=[];
+ for(const line of String(text||'').split(/\r?\n/)){
+  const m=line.match(/(?:^|[^\d:])((?:\d{1,2}:)?\d{1,2}:\d{2})(?![\d:])/);if(!m)continue;
+  const sec=len(m[1]);
+  const t=line.replace(m[1],' ').replace(/^[\s\-–—:|.)\]\[(•*#>~=]+|[\s\-–—:|.(\[•*~=]+$/g,'').replace(/\s{2,}/g,' ').trim();
+  out.push({s:sec,t});
+ }
+ const res=[];for(const x of out)if(!res.length||x.s>res[res.length-1].s)res.push(x);
+ return res.length>=3?res:null;
+}
+async function findMarks(vid){
+ const j=await ytApi('videos',{part:'snippet,contentDetails',id:vid});const it=j.items&&j.items[0];if(!it)throw new Error('Video not found');
+ const dur=iso(it.contentDetails.duration);
+ let marks=parseMarks(it.snippet.description);
+ if(!marks){try{
+  const c=await ytApi('commentThreads',{part:'snippet',videoId:vid,maxResults:40,order:'relevance',textFormat:'plainText'});
+  for(const x of c.items||[]){const p=parseMarks(x.snippet.topLevelComment.snippet.textDisplay);if(p&&(!marks||p.length>marks.length))marks=p}
+ }catch(e){}}
+ if(marks){marks=marks.filter(x=>!dur||x.s<dur-5);if(marks.length<3)marks=null}
+ return{it,dur,chapters:marks?toChapters(vid,marks,dur):null};
+}
+function toChapters(vid,marks,dur){
+ if(marks[0].s>20)marks=[{s:0,t:'Opening'}].concat(marks);
+ return marks.map((x,i)=>({t:x.t||`Chapter ${i+1}`,v:vid,s:x.s,d:Math.max(1,(marks[i+1]?marks[i+1].s:(dur||x.s+1))-x.s)}));
+}
 async function addYtVideo(id){
- let title='YouTube audiobook',author='',cv=`https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`,d=0;
- if(S.key){const j=await ytApi('videos',{part:'snippet,contentDetails',id});const it=j.items&&j.items[0];if(!it)throw new Error('Video not found');title=dec(it.snippet.title);author=dec(it.snippet.channelTitle);cv=thumb(it.snippet.thumbnails)||cv;d=iso(it.contentDetails.duration)}
- else{try{const j=await (await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id))).json();title=j.title||title;author=j.author_name||''}catch(e){}}
- return addBook({title:clean(title),author,cover:cv,src:'yt',ref:'yt:'+id,chapters:[{t:title,v:id,d}]});
+ let title='YouTube audiobook',author='',d=0,chapters=null;
+ if(S.key){const r=await findMarks(id);title=dec(r.it.snippet.title);d=r.dur;chapters=r.chapters}
+ else{try{const j=await (await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id))).json();title=j.title||title}catch(e){}}
+ const st=splitTitle(title);
+ const b=addBook({title:st.t,author:st.a,cover:'',src:'yt',ref:'yt:'+id,mk:S.key?1:0,chapters:chapters||[{t:st.t,v:id,d}]});
+ if(chapters)setTimeout(()=>toast(`Found ${chapters.length} chapters`),1400);
+ fetchCover(b);return b;
 }
 async function addYtList(pid){
  const m=await ytApi('playlists',{part:'snippet',id:pid});const p=m.items&&m.items[0];if(!p)throw new Error('Playlist not found (it may be private)');
@@ -578,7 +703,8 @@ async function addYtList(pid){
  for(let i=0;i<20;i++){const j=await ytApi('playlistItems',{part:'snippet,contentDetails',maxResults:50,playlistId:pid,pageToken:tok});items.push(...(j.items||[]));tok=j.nextPageToken;if(!tok)break}
  const ch=items.filter(x=>x.contentDetails&&!/^(Private|Deleted) video$/.test(x.snippet.title)).map(x=>({t:dec(x.snippet.title),v:x.contentDetails.videoId,d:0}));
  for(let i=0;i<ch.length;i+=50){const part=ch.slice(i,i+50),j=await ytApi('videos',{part:'contentDetails',id:part.map(c=>c.v).join(',')}),dm={};(j.items||[]).forEach(v=>dm[v.id]=iso(v.contentDetails.duration));part.forEach(c=>c.d=dm[c.v]||0)}
- return addBook({title:clean(dec(p.snippet.title)),author:dec(p.snippet.channelTitle),cover:thumb(p.snippet.thumbnails),src:'yt',ref:'ytl:'+pid,chapters:ch});
+ const st=splitTitle(p.snippet.title);
+ const b=addBook({title:st.t,author:st.a,cover:'',src:'yt',ref:'ytl:'+pid,mk:1,chapters:ch});fetchCover(b);return b;
 }
 async function addArchive(id){
  let j;try{j=await (await fetch('https://archive.org/metadata/'+encodeURIComponent(id))).json()}catch(e){throw new Error("Couldn't reach archive.org")}
@@ -588,7 +714,7 @@ async function addArchive(id){
  if(!use.length)use=mp3;if(!use.length)throw new Error('No MP3 files in that item');
  use.sort((a,b)=>(parseInt(a.track)||0)-(parseInt(b.track)||0)||a.name.localeCompare(b.name,undefined,{numeric:true}));
  const md=j.metadata||{},cr=Array.isArray(md.creator)?md.creator.join(', '):(md.creator||'');
- return addBook({title:clean(String(Array.isArray(md.title)?md.title[0]:md.title||id)),author:cr,cover:`https://archive.org/services/img/${encodeURIComponent(id)}`,src:'mp3',ref:'ia:'+id,
+ return addBookC({title:clean(String(Array.isArray(md.title)?md.title[0]:md.title||id)).replace(/\s*\(version \d+\)/i,''),author:cr,cover:'',src:'mp3',ref:'ia:'+id,
   chapters:use.map(f=>({t:f.title||f.name.replace(/\.mp3$/i,'').replace(/_/g,' '),u:`https://archive.org/download/${encodeURIComponent(id)}/${f.name.split('/').map(encodeURIComponent).join('/')}`,d:len(f.length)}))});
 }
 function parseYT(s){
@@ -609,7 +735,7 @@ async function fromPaste(){
  const a=lines[0].match(/archive\.org\/(?:details|download)\/([^/?#\s]+)/);if(a)return addArchive(a[1]);
  const urls=lines.filter(l=>/^https?:\/\/\S+\.(mp3|m4a|m4b|aac|ogg|opus|wav)(\?\S*)?$/i.test(l));
  if(urls.length){let t=decodeURIComponent(urls[0].split('/').pop().split('?')[0]).replace(/\.\w+$/,'').replace(/[_-]+/g,' ');
-  return addBook({title:t,src:'mp3',ref:'url:'+urls[0],chapters:urls.map((u,i)=>({t:urls.length>1?`Part ${i+1}`:t,u,d:0}))})}
+  return addBookC({title:t,src:'mp3',ref:'url:'+urls[0],chapters:urls.map((u,i)=>({t:urls.length>1?`Part ${i+1}`:t,u,d:0}))})}
  throw new Error("That isn't a YouTube, archive.org or audio file link");
 }
 
@@ -644,7 +770,7 @@ async function busy(btn,fn,label){
 
 /* ---------- edit ---------- */
 let editing=null;
-function openEdit(){if(!cur)return;editing=cur;$('#eT').value=cur.title;$('#eA').value=cur.author||'';$('#eDone').textContent=cur.done?'Mark not finished':'Mark finished';const d=$('#eDel');d.textContent='Remove from shelf';d.dataset.arm='';$('#ed').hidden=false}
+function openEdit(){if(!cur)return;editing=cur;$('#eT').value=cur.title;$('#eA').value=cur.author||'';$('#eC').value=cur.cv&&cur.cover?cur.cover:'';$('#eChaps').hidden=!(cur.src==='yt'&&new Set(cur.chapters.map(c=>c.v)).size===1);$('#eDone').textContent=cur.done?'Mark not finished':'Mark finished';const d=$('#eDel');d.textContent='Remove from shelf';d.dataset.arm='';$('#ed').hidden=false}
 const closeEdit=()=>{$('#ed').hidden=true;editing=null};
 
 /* ---------- clicks ---------- */
@@ -673,7 +799,10 @@ document.addEventListener('click',async e=>{
   case 'sleep':nextSleep();break;
   case 'edit':openEdit();break;
   case 'eClose':closeEdit();break;
-  case 'eSave':if(editing){editing.title=$('#eT').value.trim()||editing.title;editing.author=$('#eA').value.trim();touch(editing);save();setMeta();renderAll()}closeEdit();break;
+  case 'eCover':{if(!editing)break;const b=editing;b.title=$('#eT').value.trim()||b.title;b.author=$('#eA').value.trim();const old=t.textContent;t.disabled=true;t.textContent='Looking…';
+   const u=await fetchCover(b,true);t.disabled=false;t.textContent=old;$('#eC').value=u||'';toast(u?'Found a cover':'No cover found. Using a designed one.');break}
+  case 'eChaps':{if(!editing)break;const old=t.textContent;t.disabled=true;t.textContent='Looking…';try{await findChaptersFor(editing)}catch(e){toast(e.message)}t.disabled=false;t.textContent=old;break}
+  case 'eSave':if(editing){editing.title=$('#eT').value.trim()||editing.title;editing.author=$('#eA').value.trim();{const cu=$('#eC').value.trim();if(/^https:\/\//.test(cu)){editing.cover=cu;editing.cv=1}else if(!cu&&editing.cover){editing.cover=''}}touch(editing);save();setMeta();renderAll()}closeEdit();break;
   case 'eRestart':if(editing){editing.done=false;goCh(0,false);seekTo(0);toast('Back to the beginning')}closeEdit();break;
   case 'eDone':if(editing){editing.done=!editing.done;if(editing.done){stopAll();editing.ch=0;editing.pos=0;loadCh(false)}touch(editing);save();renderAll()}closeEdit();break;
   case 'eDel':
@@ -799,6 +928,7 @@ const last=[...S.books].filter(b=>b.opened&&!b.done).sort((a,b)=>(b.upd||0)-(a.u
 if(last){cur=last;loadCh(false)}
 renderAll();
 initFirebase().then(ok=>{if(ok&&getCode())attachSync(false)});
+setTimeout(()=>upgradeOld(),3000);
 }
 </script>
 </body>
